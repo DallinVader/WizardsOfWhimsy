@@ -21,12 +21,14 @@
 
     function emptyTurn() {
         return {
-            phase: 'idle', /* idle | waiting | coin | announce | play */
+            phase: 'idle', /* idle | waiting | coin | announce | play | ended */
             activeSeat: null,
             turnNumber: 0,
             coin: null, /* heads | tails */
             coinNonce: 0,
-            announceNonce: 0
+            announceNonce: 0,
+            winnerSeat: null,
+            winReason: ''
         };
     }
 
@@ -260,39 +262,55 @@
             emit({ type: 'discard-to-deck', boardId: boardId });
         }
 
-        function untapAll(boardId) {
+        function untapAll(boardId, shouldSkip) {
             cardList(boardId).forEach(function (c) {
-                if (c.zone === ZONES.FIELD || c.zone === ZONES.TREASURE) c.rot = 0;
+                if (c.zone !== ZONES.FIELD && c.zone !== ZONES.TREASURE) return;
+                if (typeof shouldSkip === 'function' && shouldSkip(c)) return;
+                c.rot = 0;
             });
             bump(boardId);
             emit({ type: 'untap', boardId: boardId });
         }
 
-        function setCommander(libId) {
-            state.commanderId = libId || '';
+        function getSeatCommanderId(boardId) {
+            var cards = cardList(boardId);
+            var i;
+            for (i = 0; i < cards.length; i++) {
+                if (cards[i].isCommander) return cards[i].libId;
+            }
+            return '';
+        }
+
+        function setSeatCommander(boardId, libId) {
+            var key = seatKey(boardId);
             suppress++;
             try {
-                ['p1', 'p2'].forEach(function (boardId) {
-                    cardList(boardId).forEach(function (c) {
-                        if (c.isCommander) {
-                            delete getSeat(boardId).cards[c.id];
-                        }
-                    });
-                    if (state.commanderId) {
-                        addCard(boardId, {
-                            libId: state.commanderId,
-                            zone: ZONES.COMMANDER,
-                            isCommander: true,
-                            order: 1
-                        });
-                    } else {
-                        bump(boardId);
+                cardList(key).forEach(function (c) {
+                    if (c.isCommander) {
+                        delete getSeat(key).cards[c.id];
                     }
                 });
+                if (libId) {
+                    addCard(key, {
+                        libId: libId,
+                        zone: ZONES.COMMANDER,
+                        isCommander: true,
+                        order: 1
+                    });
+                } else {
+                    bump(key);
+                }
             } finally {
                 suppress--;
             }
-            emit({ type: 'commander' });
+            if (key === activeBoardId()) {
+                state.commanderId = libId || '';
+            }
+            emit({ type: 'commander', boardId: key });
+        }
+
+        function setCommander(libId) {
+            setSeatCommander(activeBoardId(), libId);
         }
 
         function select(instanceId, boardId) {
@@ -316,7 +334,12 @@
             return 'p1';
         }
 
+        function isMatchOver() {
+            return !!(state.turn && state.turn.phase === 'ended');
+        }
+
         function isMyTurn() {
+            if (isMatchOver()) return false;
             if (!state.localSeat) return true;
             if (!state.turn || state.turn.phase === 'idle') return true;
             if (state.turn.phase === 'waiting') return true; /* setup before match */
@@ -325,6 +348,7 @@
         }
 
         function canEdit(boardId) {
+            if (isMatchOver()) return false;
             if (!state.localSeat) return true;
             if (state.localSeat === 1 && boardId !== 'p1') return false;
             if (state.localSeat === 2 && boardId !== 'p2') return false;
@@ -342,9 +366,30 @@
                 prev.turnNumber !== next.turnNumber ||
                 prev.coin !== next.coin ||
                 prev.coinNonce !== next.coinNonce ||
-                prev.announceNonce !== next.announceNonce;
+                prev.announceNonce !== next.announceNonce ||
+                prev.winnerSeat !== next.winnerSeat ||
+                prev.winReason !== next.winReason;
             state.turn = next;
             if (changed || opts.force) emit({ type: 'turn', turn: state.turn });
+        }
+
+        /** End the match — winnerSeat is 1 or 2. */
+        function endMatch(winnerSeat, reason) {
+            if (isMatchOver()) return state.turn;
+            var seat = winnerSeat === 2 ? 2 : 1;
+            var cur = state.turn || emptyTurn();
+            state.turn = {
+                phase: 'ended',
+                activeSeat: seat,
+                turnNumber: cur.turnNumber || 1,
+                coin: cur.coin,
+                coinNonce: cur.coinNonce || 0,
+                announceNonce: (cur.announceNonce || 0) + 1,
+                winnerSeat: seat,
+                winReason: reason || 'commander'
+            };
+            emit({ type: 'turn', turn: state.turn });
+            return state.turn;
         }
 
         function setRoomBothSeated(both) {
@@ -363,7 +408,9 @@
                 turnNumber: 1,
                 coin: side,
                 coinNonce: (state.turn && state.turn.coinNonce || 0) + 1,
-                announceNonce: (state.turn && state.turn.announceNonce || 0)
+                announceNonce: (state.turn && state.turn.announceNonce || 0),
+                winnerSeat: null,
+                winReason: ''
             };
             emit({ type: 'turn', turn: state.turn });
             return state.turn;
@@ -390,6 +437,7 @@
         }
 
         function endTurn() {
+            if (isMatchOver()) return null;
             if (!state.localSeat || !isMyTurn()) return null;
             if (!state.roomBothSeated) return null;
             if (!state.turn || state.turn.phase !== 'play') return null;
@@ -400,7 +448,9 @@
                 turnNumber: (state.turn.turnNumber || 0) + 1,
                 coin: state.turn.coin,
                 coinNonce: state.turn.coinNonce || 0,
-                announceNonce: (state.turn.announceNonce || 0) + 1
+                announceNonce: (state.turn.announceNonce || 0) + 1,
+                winnerSeat: null,
+                winReason: ''
             };
             emit({ type: 'turn', turn: state.turn });
             return state.turn;
@@ -411,6 +461,8 @@
             return {
                 phase: t.phase,
                 activeSeat: t.activeSeat,
+                winnerSeat: t.winnerSeat || null,
+                winReason: t.winReason || '',
                 turnNumber: t.turnNumber,
                 coin: t.coin,
                 coinNonce: t.coinNonce,
@@ -553,11 +605,15 @@
             shuffleDiscardIntoDeck: shuffleDiscardIntoDeck,
             untapAll: untapAll,
             setCommander: setCommander,
+            setSeatCommander: setSeatCommander,
+            getSeatCommanderId: getSeatCommanderId,
             select: select,
             setLocalSeat: setLocalSeat,
             activeBoardId: activeBoardId,
             canEdit: canEdit,
             isMyTurn: isMyTurn,
+            isMatchOver: isMatchOver,
+            endMatch: endMatch,
             applyTurnState: applyTurnState,
             setRoomBothSeated: setRoomBothSeated,
             startCoinFlip: startCoinFlip,

@@ -10,10 +10,15 @@
         var store = opts.store;
         var library = opts.library;
         var root = opts.root;
+        var combat = opts.combat || null;
         var Z = store.ZONES;
         var nodes = {};
         var cardEls = Object.create(null);
         var pendingFaces = Object.create(null);
+        var assaultAttackerId = null;
+        var assaultTargetIds = Object.create(null);
+        var treasureBankId = null;
+        var treasureDiscardIds = Object.create(null);
 
         function qs(sel, el) {
             return (el || root).querySelector(sel);
@@ -54,6 +59,7 @@
                         '<div class="cp-flip-face cp-flip-face-front"><img alt="" decoding="async" src="' + CARD_BACK + '" /></div>' +
                         '<div class="cp-flip-face cp-flip-face-back"><img src="' + CARD_BACK + '" alt="" decoding="async" /></div>' +
                     '</div>' +
+                    '<span class="cp-card-dmg" hidden></span>' +
                 '</div>';
             cardEls[card.id] = el;
             var field = boardEls(boardId).field;
@@ -287,6 +293,10 @@
             el.classList.toggle('cp-hand-card', card.zone === Z.HAND);
             el.classList.toggle('is-selected', store.getState().selectedId === card.id);
             el.classList.toggle('cp-card-exhausted', (card.rot || 0) % 180 === 90);
+            el.classList.toggle('cp-assault-attacker', assaultAttackerId === card.id);
+            el.classList.toggle('cp-assault-target', !!assaultTargetIds[card.id]);
+            el.classList.toggle('cp-treasure-bank', treasureBankId === card.id);
+            el.classList.toggle('cp-treasure-discard', !!treasureDiscardIds[card.id]);
             if (card.isCommander) el.setAttribute('data-cp-commander', '1');
             else el.removeAttribute('data-cp-commander');
             if (card.zone === Z.COMMANDER) el.setAttribute('data-cp-commander-in-zone', '1');
@@ -295,6 +305,20 @@
             else el.removeAttribute('data-cp-discard');
             if (card.zone === Z.TREASURE) el.setAttribute('data-cp-treasure', '1');
             else el.removeAttribute('data-cp-treasure');
+
+            var dmgBadge = el.querySelector('.cp-card-dmg');
+            if (dmgBadge) {
+                var dmg = combat && (card.zone === Z.FIELD || card.zone === Z.COMMANDER)
+                    ? (combat.getDamage(card.id) || 0)
+                    : 0;
+                if (dmg > 0) {
+                    dmgBadge.hidden = false;
+                    dmgBadge.textContent = '−' + dmg;
+                } else {
+                    dmgBadge.hidden = true;
+                    dmgBadge.textContent = '';
+                }
+            }
 
             var flip = el.querySelector('.cp-flip-inner');
             var hideOpponentHand = false;
@@ -311,10 +335,34 @@
                 el.style.left = pos.x + 'px';
                 el.style.top = pos.y + 'px';
                 el.style.width = '';
-                el.style.zIndex = '40';
+                /* Layer lower-y cards neatly below higher-y cards so units tucked under Holdings stay visible & tappable. */
+                el.style.zIndex = String(40 + Math.round((pos.ny || 0) * 40));
                 var rot = el.querySelector('.cp-card-rot');
                 if (rot) rot.style.transform = 'rotate(' + (card.rot || 0) + 'deg)';
             }
+        }
+
+        function setAssaultHighlights(attackerId, targetIds) {
+            assaultAttackerId = attackerId || null;
+            assaultTargetIds = Object.create(null);
+            (targetIds || []).forEach(function (id) {
+                assaultTargetIds[id] = true;
+            });
+            render();
+        }
+
+        function setTreasureBankHighlights(bankId, discardIds) {
+            treasureBankId = bankId || null;
+            treasureDiscardIds = Object.create(null);
+            (discardIds || []).forEach(function (id) {
+                treasureDiscardIds[id] = true;
+            });
+            render();
+        }
+
+        function setCombat(c) {
+            combat = c || null;
+            render();
         }
 
         function renderBoard(boardId) {
@@ -436,7 +484,10 @@
             playRect: playRect,
             toNorm: toNorm,
             fromNorm: fromNorm,
-            setDraggingId: setDraggingId
+            setDraggingId: setDraggingId,
+            setAssaultHighlights: setAssaultHighlights,
+            setTreasureBankHighlights: setTreasureBankHighlights,
+            setCombat: setCombat
         };
     }
 

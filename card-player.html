@@ -48,6 +48,8 @@
                             <button type="button" class="cp-btn" id="cpOpenDeckModal">Quick list…</button>
                         </div>
                         <div class="cp-actions">
+                            <button type="button" class="cp-btn cp-btn-primary" id="cpBotToggle">Play vs Bot</button>
+                            <button type="button" class="cp-btn cp-btn-primary" id="cpRandom60">Random 60-card deck</button>
                             <button type="button" class="cp-btn" id="cpUseAll">Use owned cards as deck</button>
                         </div>
                         <div class="cp-actions">
@@ -66,7 +68,7 @@
                         </div>
                         <p class="cp-muted" style="font-size:12px;">Drag to move · tap to read a card (tap off to close) · double-tap for actions · Play from inspect · tap deck to draw. Phones: Controls drawer at the bottom.</p>
                         <div class="cp-actions" style="align-items:center;">
-                            <input type="text" class="cp-firebase-room" id="cpRoomId" placeholder="Room name" maxlength="48" autocomplete="off" aria-label="Room name" />
+                            <input type="text" class="cp-firebase-room" id="cpRoomId" placeholder="Room name or paste link" maxlength="200" autocomplete="off" aria-label="Room name or link" />
                             <button type="button" class="cp-btn" id="cpCopyRoomLink" disabled>Copy link</button>
                         </div>
                         <div class="cp-actions">
@@ -74,6 +76,7 @@
                             <button type="button" class="cp-btn" id="cpFirebaseDisconnect" disabled>Disconnect</button>
                         </div>
                         <div class="cp-actions">
+                            <button type="button" class="cp-btn" id="cpSpendWealthSidebar" hidden title="Spend 4 ready Wealth to draw 1">Spend 4 Wealth → Draw</button>
                             <button type="button" class="cp-btn cp-btn-primary" id="cpEndTurnSidebar" hidden>End turn</button>
                         </div>
                         <p class="cp-muted" id="cpFirebaseStatus" style="font-size:12px;">Optional: connect a room to play with a friend.</p>
@@ -93,10 +96,16 @@
                             <li>Draw 7 to start</li>
                         </ol>
                         <div class="cp-onboarding-actions">
-                            <button type="button" class="cp-btn" id="cpOnboardImport">Import JSON…</button>
-                            <button type="button" class="cp-btn" id="cpOnboardQuickDeck">Quick list…</button>
-                            <button type="button" class="cp-btn" id="cpOnboardUseAll">Use entire library</button>
+                            <button type="button" class="cp-btn cp-btn-primary" id="cpOnboardBot">Play vs Bot</button>
+                            <button type="button" class="cp-btn cp-btn-primary" id="cpOnboardRandom60">Random 60-card deck</button>
                             <button type="button" class="cp-btn cp-btn-primary" id="cpOnboardDraw7" disabled>Draw 7</button>
+                            <button type="button" class="cp-btn" id="cpOnboardUseAll">Use entire library</button>
+                            <button type="button" class="cp-btn" id="cpOnboardQuickDeck">Quick list…</button>
+                            <button type="button" class="cp-btn" id="cpOnboardImport">Import JSON…</button>
+                        </div>
+                        <div class="cp-onboarding-join">
+                            <input type="text" class="cp-firebase-room" id="cpOnboardRoomId" placeholder="Paste room link or name…" maxlength="200" autocomplete="off" aria-label="Paste room link or name" />
+                            <button type="button" class="cp-btn" id="cpOnboardJoin">Join room</button>
                         </div>
                         <button type="button" class="cp-onboarding-dismiss" id="cpOnboardDismiss">Dismiss</button>
                     </div>
@@ -260,6 +269,8 @@
     <script src="js/card-player/interactions.js"></script>
     <script src="js/card-player/firebase-sync.js"></script>
     <script src="js/card-player/turns.js"></script>
+    <script src="js/card-player/combat.js"></script>
+    <script src="js/card-player/bot.js"></script>
     <script src="js/card-player/app.js"></script>
 </body>
 </html>

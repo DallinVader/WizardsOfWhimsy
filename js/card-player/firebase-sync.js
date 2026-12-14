@@ -370,12 +370,6 @@
 
                         lastFinger.shared = sf;
 
-                        if (sharedCopy.commanderId !== store.getState().commanderId) {
-
-                            store.setCommander(sharedCopy.commanderId || '');
-
-                        }
-
                     }
 
                     if (data.shared.turn) {

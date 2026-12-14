@@ -10,33 +10,39 @@
 • If you search your deck, shuffle it afterward.
 • Discarded cards are placed face up in a Discard Pile that any player may view.
    * Treasury
-• The Treasury stores your Wealth cards and is placed behind your cards in play.
-• You may convert 1 Wealth card from your hand to the Treasury each turn.
+• The Treasury stores your Treasure / Wealth cards and is placed behind your cards in play.
+• You may play any number of cards from your hand into the Treasury as Treasure cards each turn.
+• To play a card as Treasure, you must first discard a different card from your hand.
+• Exception: the Wealth card named “Treasure” skips the discard cost and enters the Treasury Exhausted.
 • Spend 4 Wealth to draw 1 card.
 • Some cards may generate additional Wealth.
    * Commanders (needs editing/clarification)
 • Your Commander is your leader. If its Defense reaches 0, you lose the game.
-• Commanders recover to full Defense at the start of your turn.
+• Damage on your cards (including Commanders) resets at the start of your turn.
 • Commanders can be targeted unless a card says otherwise.
 • Each player may only have one Commander in play.
    * Attack and Defense
 • Cards may have Attack (left) and Defense (right).
 • Attack deals damage to another card’s Defense.
 • When Defense reaches 0, the card is discarded.
-• Defense does not automatically reset unless stated.
+• Damage on your cards resets at the start of your turn.
 • Track lost Defense using dice or tokens.
-• Commanders are the only cards that recover Defense automatically each turn.
    * Exhausted
-• At the start of your turn, ready all your Exhausted cards by turning them upright.
+• At the start of your turn, ready all your Exhausted cards by turning them upright (except Quests / “do not untap”).
 • Exhausted cards cannot Protect, Assault, or use activated effects.
 • Exhausted cards are turned sideways.
-• Exhausted Units defend at half damage (rounded up).
+• Exhausted Units and Heroes have half Defense (rounded up). Example: 3 Defense → 2 while Exhausted.
    * Units
 • Units are placed on the battlefield in front of your Treasury.
 • Units cannot Assault the turn they enter play.
 • Units may defend even while Exhausted.
-• Exhausted Units deal half damage (rounded up) when defending.
 • Units are discarded when their Defense reaches 0.
+   * Heroes
+• Heroes use the same Assault / Protect / Exhausted Defense rules as Units.
+• Heroes are a different type than Units — effects that name Units do not affect Heroes, and vice versa.
+   * Quests
+• Quests enter play Exhausted (wound to 270°) and advance 90° toward upright at the start of each of your turns.
+• A Quest’s ability applies only while it is upright.
    * Protecting
 • Ready Units with Attack or Defense may Protect another card with Attack or Defense.
 • The protecting Unit takes the damage instead and becomes Exhausted.

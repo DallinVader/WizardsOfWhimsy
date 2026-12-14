@@ -50,6 +50,10 @@
                 description: fieldOf(state, 'MainDisciption'),
                 rarity: fieldOf(state, 'CardRarity') || fieldOf(state, 'Rarity'),
                 type: fieldOf(state, 'Type'),
+                subtype: fieldOf(state, 'Subtype'),
+                treasureCost: fieldOf(state, 'TreasureCost'),
+                attack: fieldOf(state, 'DamageID'),
+                defense: fieldOf(state, 'DefenseID'),
                 categories: [],
                 imageUrl: resolveImageUrl(raw)
             };
@@ -62,6 +66,10 @@
             description: raw.description ? String(raw.description) : '',
             rarity: raw.rarity != null ? raw.rarity : '',
             type: raw.type ? String(raw.type) : '',
+            subtype: raw.subtype ? String(raw.subtype) : '',
+            treasureCost: raw.treasureCost != null ? String(raw.treasureCost) : '',
+            attack: raw.attack != null ? String(raw.attack) : (raw.damage != null ? String(raw.damage) : ''),
+            defense: raw.defense != null ? String(raw.defense) : '',
             categories: Array.isArray(raw.categories) ? raw.categories : [],
             imageUrl: resolveImageUrl(raw)
         };

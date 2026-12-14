@@ -492,6 +492,83 @@ body.cp-player-body {
     outline-offset: 2px;
 }
 
+.cp-card-on-field.cp-assault-attacker {
+    outline: 2px solid rgba(61, 155, 134, 0.95);
+    outline-offset: 3px;
+    z-index: 80 !important;
+}
+
+.cp-card-on-field.cp-assault-target {
+    outline: 2px solid rgba(196, 74, 74, 0.95);
+    outline-offset: 3px;
+    cursor: crosshair;
+    animation: cp-assault-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes cp-assault-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.18); }
+}
+
+.cp-card-dmg {
+    position: absolute;
+    right: -4px;
+    top: -6px;
+    z-index: 5;
+    min-width: 1.35em;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #8b2e2e;
+    color: #fff8f0;
+    font: 700 11px/1.2 Georgia, "Times New Roman", serif;
+    text-align: center;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.cp-assault-banner {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(92vw, 420px);
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(18, 28, 26, 0.92);
+    color: #f3efe6;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    pointer-events: auto;
+}
+
+.cp-assault-banner[hidden] {
+    display: none !important;
+}
+
+.cp-assault-banner-text {
+    margin: 0;
+    font: 600 13px/1.35 Georgia, "Times New Roman", serif;
+}
+
+.cp-card-on-field.cp-treasure-bank {
+    outline: 2px dashed rgba(230, 162, 60, 0.55);
+    outline-offset: 3px;
+    opacity: 0.4;
+    filter: grayscale(0.85) brightness(0.85);
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.cp-card-on-field.cp-treasure-discard {
+    outline: 2px solid rgba(196, 150, 70, 0.95);
+    outline-offset: 3px;
+    cursor: pointer;
+    animation: cp-assault-pulse 1.1s ease-in-out infinite;
+}
+
 .cp-card-rot {
     width: 100%;
     transform-origin: center center;
@@ -633,12 +710,13 @@ body.cp-player-body {
 
 .cp-preview-pop.cp-preview-pop--sheet .cp-preview-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 12px;
 }
 
 .cp-preview-pop.cp-preview-pop--sheet .cp-preview-actions .cp-btn {
-    flex: 1 1 0;
+    flex: 1 1 calc(50% - 4px);
     justify-content: center;
     min-height: 44px;
 }
@@ -756,6 +834,18 @@ body.cp-player-body {
     flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 10px;
+}
+
+.cp-onboarding-join {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.cp-onboarding-join .cp-firebase-room {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .cp-onboarding-dismiss {
@@ -1250,6 +1340,47 @@ body.cp-player-body {
     font-size: 15px;
     font-weight: 700;
     color: #f0c06a;
+}
+
+.cp-victory-panel {
+    text-align: center;
+    padding: 28px 32px;
+    border-radius: 16px;
+    background: rgba(8, 28, 26, 0.96);
+    border: 1px solid rgba(230, 162, 60, 0.5);
+    color: #e8f0eb;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+    max-width: min(92vw, 380px);
+}
+
+.cp-victory-panel[hidden] {
+    display: none !important;
+}
+
+.cp-victory-eyebrow {
+    margin: 0 0 6px;
+    font: 600 12px/1.3 Georgia, "Times New Roman", serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    color: #f0c06a;
+}
+
+.cp-victory-title {
+    margin: 0 0 8px;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: clamp(26px, 5vw, 36px);
+    color: #e8f0eb;
+}
+
+.cp-victory-sub {
+    margin: 0 0 18px;
+    font: 500 14px/1.4 Georgia, "Times New Roman", serif;
+    opacity: 0.9;
+}
+
+body.cp-match-over .cp-card-on-field {
+    cursor: default;
 }
 
 .cp-turn-banner {

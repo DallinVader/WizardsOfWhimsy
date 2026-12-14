@@ -11,15 +11,28 @@
     var library = CardPlayerLibrary.create();
     var sfx = CardPlayerSfx.create();
     var root = document.querySelector('.cp-wrap') || document.body;
-    var view = CardPlayerBoardView.create({ store: store, library: library, root: root });
+    var combat = window.CardPlayerCombat
+        ? CardPlayerCombat.create({ store: store, library: library, sfx: sfx, onStatus: setStatus })
+        : null;
+    var view = CardPlayerBoardView.create({ store: store, library: library, root: root, combat: combat });
     var sync = CardPlayerFirebaseSync.create({
         store: store,
         onStatus: setStatus
     });
     var turns = CardPlayerTurns.create({
         store: store,
+        library: library,
+        sfx: sfx,
+        combat: combat,
         onStatus: setStatus
     });
+    var bot = null;
+
+    function requireMyTurn() {
+        if (store.isMyTurn()) return true;
+        setStatus('Wait for your turn to move cards');
+        return false;
+    }
 
     var Z = store.ZONES;
     var deckBuilderQty = Object.create(null);
@@ -70,12 +83,12 @@
         var onboardDraw7 = $('cpOnboardDraw7');
         if (onboardDraw7) onboardDraw7.disabled = deckN === 0;
         var nameEl = $('cpCommanderName');
+        var cid = store.getSeatCommanderId ? store.getSeatCommanderId(activeBoard()) : store.getState().commanderId;
         if (nameEl) {
-            var cid = store.getState().commanderId;
             nameEl.textContent = cid ? library.displayName(cid) : '—';
         }
         var clearCmd = $('cpClearCommander');
-        if (clearCmd) clearCmd.disabled = !store.getState().commanderId;
+        if (clearCmd) clearCmd.disabled = !cid;
     }
 
     function persistActiveDeck() {
@@ -90,6 +103,35 @@
         setStatus('Deck loaded (' + ids.length + ' cards)');
     }
 
+    function isCommanderCard(c) {
+        if (!c) return false;
+        var t = String(c.type || (c.state && c.state.fields && (c.state.fields.Type || c.state.fields.CardType)) || '');
+        return /commander/i.test(t);
+    }
+
+    function pickRandomCommander(excludeId) {
+        var pool = library.ownedLibrary().filter(isCommanderCard);
+        if (!pool.length) pool = library.allCards().filter(isCommanderCard);
+        if (!pool.length) return '';
+        var filtered = excludeId && pool.length > 1
+            ? pool.filter(function (c) { return c.id !== excludeId; })
+            : pool;
+        var list = filtered.length ? filtered : pool;
+        return list[Math.floor(Math.random() * list.length)].id;
+    }
+
+    function ensureSeatCommander(boardId, excludeId) {
+        if (!store.getSeatCommanderId || !store.setSeatCommander) return '';
+        var cur = store.getSeatCommanderId(boardId);
+        if (cur && library.getById(cur)) return cur;
+        var picked = pickRandomCommander(excludeId || '');
+        if (picked) {
+            store.setSeatCommander(boardId, picked);
+            if (boardId === activeBoard()) library.setCommanderId(picked);
+        }
+        return picked;
+    }
+
     function hydrateDeckFromStorage() {
         var ids = library.loadPersistedDeckIds().filter(function (id) {
             return !!library.getById(id);
@@ -97,7 +139,11 @@
         store.setDeck('p1', ids);
         store.setDeck('p2', ids.slice());
         var cmd = library.getCommanderId();
-        if (cmd && library.getById(cmd)) store.setCommander(cmd);
+        if (cmd && library.getById(cmd)) {
+            store.setSeatCommander('p1', cmd);
+        } else {
+            ensureSeatCommander('p1', '');
+        }
         refreshStats();
     }
 
@@ -430,6 +476,20 @@
         $('cpOnboardImport').addEventListener('click', function () { $('cpImportFile').click(); });
         $('cpOnboardQuickDeck').addEventListener('click', openDeckModal);
         $('cpOnboardUseAll').addEventListener('click', useOwnedAsDeck);
+        if ($('cpOnboardRandom60')) {
+            $('cpOnboardRandom60').addEventListener('click', useRandom60Deck);
+        }
+        if ($('cpOnboardBot')) {
+            $('cpOnboardBot').addEventListener('click', function () {
+                if (startBotMatch()) dismiss();
+            });
+        }
+        if ($('cpOnboardJoin')) {
+            $('cpOnboardJoin').addEventListener('click', function () {
+                var raw = ($('cpOnboardRoomId') && $('cpOnboardRoomId').value) || '';
+                connectRoom(raw).then(function () { dismiss(); }).catch(function () {});
+            });
+        }
         $('cpOnboardDraw7').addEventListener('click', function () {
             store.drawToHand(activeBoard(), 7);
             sfx.draw();
@@ -442,6 +502,164 @@
         var ids = library.ownedLibrary().map(function (c) { return c.id; });
         if (!ids.length) ids = library.allCards().map(function (c) { return c.id; });
         applyDeckToActive(ids);
+    }
+
+    function shuffleCopy(list) {
+        var out = list.slice();
+        var i;
+        for (i = out.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = out[i];
+            out[i] = out[j];
+            out[j] = tmp;
+        }
+        return out;
+    }
+
+    /**
+     * Build a randomized 60-card deck using 3–4 copies of each selected card
+     * (excluding Commanders, which start in the Commander zone).
+     */
+    function buildRandom60Ids() {
+        var TARGET = 60;
+        var pool = library.ownedLibrary().filter(function (c) { return !isCommanderCard(c); });
+        if (!pool.length) pool = library.allCards().filter(function (c) { return !isCommanderCard(c); });
+        if (!pool.length) pool = library.allCards();
+        if (!pool.length) return [];
+
+        var shuffled = shuffleCopy(pool);
+        var ids = [];
+        var uniqueCount = 0;
+        var idx = 0;
+
+        while (ids.length < TARGET && idx < shuffled.length) {
+            var remaining = TARGET - ids.length;
+            var copies;
+            if (remaining === 9) copies = 3;
+            else if (remaining === 8) copies = 4;
+            else if (remaining === 6) copies = 3;
+            else if (remaining <= 4) copies = remaining;
+            else copies = Math.random() < 0.5 ? 3 : 4;
+
+            var card = shuffled[idx++];
+            var k;
+            for (k = 0; k < copies; k++) ids.push(card.id);
+            uniqueCount++;
+        }
+
+        /* Fallback if library has fewer than 15 unique cards: top up to 60. */
+        var wrapIdx = 0;
+        while (ids.length < TARGET && shuffled.length) {
+            ids.push(shuffled[wrapIdx % shuffled.length].id);
+            wrapIdx++;
+        }
+
+        return { ids: shuffleCopy(ids), uniqueCount: uniqueCount };
+    }
+
+    function useRandom60Deck() {
+        var built = buildRandom60Ids();
+        if (!built || !built.ids || !built.ids.length) {
+            setStatus('No cards in library yet');
+            return;
+        }
+        applyDeckToActive(built.ids);
+        var board = activeBoard();
+        var oppBoard = board === 'p2' ? 'p1' : 'p2';
+        var exclude = store.getSeatCommanderId ? store.getSeatCommanderId(oppBoard) : '';
+        var cmd = pickRandomCommander(exclude);
+        if (cmd && store.setSeatCommander) {
+            store.setSeatCommander(board, cmd);
+            if (board === 'p1' || !store.getState().localSeat) library.setCommanderId(cmd);
+        }
+        refreshStats();
+        sfx.place();
+        var cmdName = cmd ? library.displayName(cmd) : 'none';
+        setStatus('Random 60-card deck + Commander: ' + cmdName +
+            ' (' + built.uniqueCount + ' unique cards)');
+    }
+
+    function extractRoomId(raw) {
+        var s = String(raw || '').trim();
+        if (!s) return 'whimsy-' + Math.floor(1000 + Math.random() * 9000);
+        if (/^https?:\/\//i.test(s) || s.indexOf('room=') !== -1) {
+            try {
+                var u = new URL(/^https?:\/\//i.test(s) ? s : ('https://example.invalid/?' + s.replace(/^\?/, '')));
+                var param = u.searchParams.get('room');
+                if (param) return sync.normalizeRoomId(param);
+            } catch (e) { /* fall through */ }
+        }
+        return sync.normalizeRoomId(s);
+    }
+
+    function syncBotButton(active) {
+        var btn = $('cpBotToggle');
+        if (btn) btn.textContent = active ? 'Stop Bot' : 'Play vs Bot';
+    }
+
+    function ensureBot() {
+        if (bot) return bot;
+        if (!window.CardPlayerBot || !combat) {
+            setStatus('Bot/combat failed to load — refresh the page');
+            return null;
+        }
+        bot = window.CardPlayerBot.create({
+            store: store,
+            library: library,
+            sfx: sfx,
+            combat: combat,
+            buildRandom60: buildRandom60Ids,
+            pickRandomCommander: pickRandomCommander,
+            onStatus: setStatus,
+            onModeChange: syncBotButton
+        });
+        return bot;
+    }
+
+    function startBotMatch() {
+        var b = ensureBot();
+        if (!b) return false;
+        if (sync.isConnected()) sync.disconnect();
+        var ok = b.start();
+        if (ok) {
+            refreshStats();
+            /* Collapse controls drawer on mobile so the 2-player board + coin flip are immediately visible. */
+            if (isCompactPlay()) {
+                var main = $('cpMain');
+                if (main) main.classList.add('cp-sidebar-collapsed');
+                var toggle = $('cpSidebarToggle');
+                if (toggle) {
+                    toggle.setAttribute('aria-expanded', 'false');
+                    toggle.textContent = 'Controls ▴';
+                }
+            }
+        }
+        return ok;
+    }
+
+    function connectRoom(raw) {
+        if (bot && bot.isActive()) bot.stop();
+        var rid = extractRoomId(raw);
+        setFirebaseStatus('Connecting…');
+        return sync.connect(rid).then(function (info) {
+            var disc = $('cpFirebaseDisconnect');
+            var copy = $('cpCopyRoomLink');
+            var room = $('cpRoomId');
+            if (disc) disc.disabled = false;
+            if (copy) copy.disabled = false;
+            if (room) room.value = info.roomId;
+            /* Auto-assign a Commander for this player's seat if none is placed yet. */
+            var myBoard = info.seat === 2 ? 'p2' : 'p1';
+            var oppBoard = info.seat === 2 ? 'p1' : 'p2';
+            var oppCmd = store.getSeatCommanderId ? store.getSeatCommanderId(oppBoard) : '';
+            ensureSeatCommander(myBoard, oppCmd);
+            refreshStats();
+            setFirebaseStatus('Player ' + info.seat + ' in “' + info.roomId + '”');
+            return info;
+        }).catch(function (err) {
+            setFirebaseStatus(err && err.message ? err.message : 'Connect failed');
+            throw err;
+        });
     }
 
     /* —— Main controls —— */
@@ -468,8 +686,16 @@
             });
         });
         on('cpOpenDeckModal', 'click', openDeckModal);
+        on('cpBotToggle', 'click', function () {
+            var b = ensureBot();
+            if (!b) return;
+            if (b.isActive()) b.stop();
+            else startBotMatch();
+        });
+        on('cpRandom60', 'click', useRandom60Deck);
         on('cpUseAll', 'click', useOwnedAsDeck);
         on('cpShuffle', 'click', function () {
+            if (!requireMyTurn()) return;
             store.shuffleDeck(activeBoard());
             persistActiveDeck();
             library.prefetchIds(store.getDeckIds(activeBoard()), 16);
@@ -477,6 +703,7 @@
             setStatus('Shuffled');
         });
         on('cpDraw', 'click', function () {
+            if (!requireMyTurn()) return;
             var card = store.drawToField(
                 activeBoard(),
                 0.12 + Math.random() * 0.55,
@@ -487,10 +714,12 @@
             refreshStats();
         });
         on('cpClearField', 'click', function () {
+            if (!requireMyTurn()) return;
             store.clearBoard(activeBoard(), { keepCommander: true });
             setStatus('Field cleared');
         });
         on('cpDrawHand', 'click', function () {
+            if (!requireMyTurn()) return;
             var drawn = store.drawToHand(activeBoard(), 7);
             sfx.draw();
             setStatus('Drew ' + drawn.length);
@@ -499,10 +728,12 @@
             if (ob) ob.hidden = true;
         });
         on('cpUntapAll', 'click', function () {
+            if (!requireMyTurn()) return;
             store.untapAll(activeBoard());
             sfx.place();
         });
         on('cpShuffleDiscard', 'click', function () {
+            if (!requireMyTurn()) return;
             store.shuffleDiscardIntoDeck(activeBoard());
             persistActiveDeck();
             sfx.place();
@@ -510,6 +741,7 @@
             setStatus('Discard shuffled into deck');
         });
         on('cpMulligan', 'click', function () {
+            if (!requireMyTurn()) return;
             store.mulligan(activeBoard());
             persistActiveDeck();
             sfx.draw();
@@ -543,18 +775,7 @@
 
         on('cpFirebaseConnect', 'click', function () {
             var rid = (($('cpRoomId') && $('cpRoomId').value) || '').trim();
-            setFirebaseStatus('Connecting…');
-            sync.connect(rid).then(function (info) {
-                var disc = $('cpFirebaseDisconnect');
-                var copy = $('cpCopyRoomLink');
-                var room = $('cpRoomId');
-                if (disc) disc.disabled = false;
-                if (copy) copy.disabled = false;
-                if (room) room.value = info.roomId;
-                setFirebaseStatus('Player ' + info.seat + ' in “' + info.roomId + '”');
-            }).catch(function (err) {
-                setFirebaseStatus(err && err.message ? err.message : 'Connect failed');
-            });
+            connectRoom(rid).catch(function () {});
         });
         on('cpFirebaseDisconnect', 'click', function () {
             var disc = $('cpFirebaseDisconnect');
@@ -589,16 +810,35 @@
             }
             setStatus('Turn passed to Player ' + turn.activeSeat);
         });
+        on('cpSpendWealthSidebar', 'click', function () {
+            if (!combat || !combat.spendWealthToDraw) {
+                setStatus('Combat rules not loaded');
+                return;
+            }
+            if (!store.isMyTurn()) {
+                setStatus('Wait for your turn');
+                return;
+            }
+            var result = combat.spendWealthToDraw(store.activeBoardId(), 1);
+            if (!result.ok) setStatus('Need 4 ready Wealth to draw');
+        });
     }
 
     function syncEndTurnSidebar() {
-        var btn = $('cpEndTurnSidebar');
-        if (!btn) return;
         var st = store.getState();
         var turn = st.turn || {};
         var show = !!st.localSeat && turn.phase === 'play';
-        btn.hidden = !show;
-        btn.disabled = !(show && store.isMyTurn());
+        var myTurn = show && store.isMyTurn();
+        var endBtn = $('cpEndTurnSidebar');
+        if (endBtn) {
+            endBtn.hidden = !show;
+            endBtn.disabled = !myTurn;
+        }
+        var spendBtn = $('cpSpendWealthSidebar');
+        if (spendBtn) {
+            spendBtn.hidden = !show;
+            spendBtn.disabled = !myTurn;
+        }
     }
 
     function initRoomFromUrl() {
@@ -617,12 +857,19 @@
         view: view,
         library: library,
         sfx: sfx,
+        combat: combat,
         root: root,
         onStatus: setStatus,
         openDeckSearch: openDeckSearch,
         openDiscardSearch: openDiscardSearch,
         openTreasureModal: openTreasureModal
     });
+
+    if (combat && combat.subscribe) {
+        combat.subscribe(function () {
+            if (view && view.render) view.render();
+        });
+    }
 
     store.subscribe(function () {
         refreshStats();
@@ -636,7 +883,8 @@
                 setSeat: function (seat) { store.setLocalSeat(seat || null); },
                 startCoin: function (side) { store.startCoinFlip(side || (Math.random() < 0.5 ? 'heads' : 'tails')); },
                 store: store,
-                library: library
+                library: library,
+                combat: combat
             };
         }
     } catch (eDbg) { /* ignore */ }

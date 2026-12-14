@@ -8,6 +8,7 @@
         var store = opts.store;
         var view = opts.view;
         var sfx = opts.sfx;
+        var combat = opts.combat || null;
         var root = opts.root;
         var onStatus = opts.onStatus || function () {};
         var openDeckSearch = opts.openDeckSearch || function () {};
@@ -33,6 +34,12 @@
         var pendingTapTimer = null;
         /* Generous window — phones often space double-taps ~300–450ms apart. */
         var DOUBLE_TAP_MS = 450;
+        /* Assault targeting: pick attacker, then tap an enemy Unit/Holding/Commander. */
+        var assaultMode = null; /* { attackerId } */
+        var assaultBannerEl = null;
+        /* Bank Treasure: pick card to bank, then discard a different hand card first. */
+        var treasureMode = null; /* { bankId, boardId } */
+        var treasureBannerEl = null;
 
         function refreshPointerMode(ev) {
             try {
@@ -75,8 +82,15 @@
                     '<img alt="" />' +
                     '<p class="cp-preview-meta" id="cpPreviewMeta"></p>' +
                     '<div class="cp-preview-actions">' +
-                        '<button type="button" class="cp-btn cp-btn-primary" data-preview-act="play" hidden>Play</button>' +
-                        '<button type="button" class="cp-btn" data-preview-act="actions">Actions</button>' +
+                        '<button type="button" class="cp-btn cp-btn-primary" data-preview-act="assault" hidden>Assault</button>' +
+                        '<button type="button" class="cp-btn cp-btn-primary" data-preview-act="field" hidden>Play to field</button>' +
+                        '<button type="button" class="cp-btn cp-btn-primary" data-preview-act="tap" hidden>Tap</button>' +
+                        '<button type="button" class="cp-btn cp-btn-primary" data-preview-act="untap" hidden>Untap</button>' +
+                        '<button type="button" class="cp-btn" data-preview-act="treasure" hidden>Treasure</button>' +
+                        '<button type="button" class="cp-btn" data-preview-act="flip" hidden>Flip</button>' +
+                        '<button type="button" class="cp-btn" data-preview-act="hand" hidden>To hand</button>' +
+                        '<button type="button" class="cp-btn" data-preview-act="discard" hidden>Discard</button>' +
+                        '<button type="button" class="cp-btn" data-preview-act="actions" hidden>More…</button>' +
                         '<button type="button" class="cp-btn" data-preview-act="close">Close</button>' +
                     '</div>' +
                 '</div>';
@@ -96,18 +110,24 @@
                         stepHandPreview(act === 'next' ? 1 : -1);
                         return;
                     }
-                    if (act === 'play' && found && store.canEdit(found.boardId) && found.card.zone === Z.HAND) {
-                        clearTapMemory();
-                        hidePreview();
-                        runAction(found.card.id, 'field');
-                        return;
-                    }
                     if (act === 'actions') {
                         clearTapMemory();
                         hidePreview();
                         if (found && store.canEdit(found.boardId)) {
                             openCardActions(found, window.innerWidth / 2, window.innerHeight * 0.42);
                         }
+                        return;
+                    }
+                    if (act === 'assault') {
+                        clearTapMemory();
+                        hidePreview();
+                        if (found) beginAssault(found.card.id);
+                        return;
+                    }
+                    if (found && store.canEdit(found.boardId)) {
+                        clearTapMemory();
+                        hidePreview();
+                        runAction(found.card.id, act);
                         return;
                     }
                 }
@@ -215,10 +235,24 @@
             el.classList.toggle('cp-preview-pop--sheet', useSheet);
             if (actions) {
                 actions.hidden = !useSheet;
-                var actBtn = actions.querySelector('[data-preview-act="actions"]');
-                var playBtn = actions.querySelector('[data-preview-act="play"]');
-                if (actBtn) actBtn.hidden = !canAct;
-                if (playBtn) playBtn.hidden = !(canAct && card.zone === Z.HAND);
+                var z = card.zone;
+                var isTapped = ((card.rot || 0) % 180) === 90;
+                function setBtn(actName, show, label) {
+                    var b = actions.querySelector('[data-preview-act="' + actName + '"]');
+                    if (!b) return;
+                    b.hidden = !show;
+                    if (label) b.textContent = label;
+                }
+                var canAssaultBtn = !!(combat && found && combat.canAssault(found));
+                setBtn('assault', canAssaultBtn);
+                setBtn('field', canAct && z !== Z.FIELD, z === Z.HAND ? 'Play to field' : 'To field');
+                setBtn('tap', canAct && (z === Z.FIELD || z === Z.TREASURE) && !isTapped);
+                setBtn('untap', canAct && (z === Z.FIELD || z === Z.TREASURE) && isTapped);
+                setBtn('treasure', canAct && z === Z.HAND, 'Add to Treasure…');
+                setBtn('flip', canAct && z === Z.FIELD);
+                setBtn('hand', canAct && (z === Z.DISCARD || z === Z.COMMANDER));
+                setBtn('discard', canAct && (z === Z.HAND || z === Z.FIELD || z === Z.TREASURE));
+                setBtn('actions', canAct);
             }
             var nav = el.querySelector('.cp-preview-nav');
             var meta = el.querySelector('#cpPreviewMeta');
@@ -301,6 +335,7 @@
             actionEl.className = 'cp-action-menu';
             actionEl.hidden = true;
             actionEl.innerHTML =
+                '<button type="button" data-act="assault">Assault</button>' +
                 '<button type="button" data-act="flip">Flip</button>' +
                 '<button type="button" data-act="tap">Tap</button>' +
                 '<button type="button" data-act="untap">Untap</button>' +
@@ -320,9 +355,256 @@
                     hideActionMenu();
                     return;
                 }
+                if (act === 'assault') {
+                    var aid = st.selectedId;
+                    hideActionMenu();
+                    beginAssault(aid);
+                    return;
+                }
                 runAction(st.selectedId, act);
             });
             return actionEl;
+        }
+
+        function syncActionMenuAssault() {
+            if (!actionEl || actionEl.hidden) return;
+            var btn = actionEl.querySelector('[data-act="assault"]');
+            if (!btn) return;
+            var st = store.getState();
+            var found = st.selectedId ? store.findCard(st.selectedId) : null;
+            var show = !!(combat && found && combat.canAssault(found));
+            btn.hidden = !show;
+        }
+
+        function ensureAssaultBanner() {
+            if (assaultBannerEl) return assaultBannerEl;
+            assaultBannerEl = document.createElement('div');
+            assaultBannerEl.className = 'cp-assault-banner';
+            assaultBannerEl.hidden = true;
+            assaultBannerEl.innerHTML =
+                '<p class="cp-assault-banner-text">Select an enemy to Assault</p>' +
+                '<button type="button" class="cp-btn" data-assault-cancel="1">Cancel</button>';
+            var host = document.querySelector('.cp-panel-play') || document.body;
+            host.appendChild(assaultBannerEl);
+            assaultBannerEl.addEventListener('click', function (ev) {
+                if (ev.target.closest('[data-assault-cancel]')) cancelAssault();
+            });
+            return assaultBannerEl;
+        }
+
+        function syncAssaultHighlights() {
+            if (!view || !view.setAssaultHighlights) return;
+            if (!assaultMode || !combat) {
+                view.setAssaultHighlights(null, []);
+                return;
+            }
+            var targets = combat.validAssaultTargets(
+                (store.findCard(assaultMode.attackerId) || {}).boardId || store.activeBoardId()
+            );
+            view.setAssaultHighlights(
+                assaultMode.attackerId,
+                targets.map(function (t) { return t.card.id; })
+            );
+        }
+
+        function beginAssault(attackerId) {
+            if (!combat) {
+                onStatus('Combat is not ready');
+                return;
+            }
+            if (store.isMatchOver && store.isMatchOver()) {
+                onStatus('Match is over');
+                return;
+            }
+            var found = store.findCard(attackerId);
+            if (!found || !combat.canAssault(found)) {
+                onStatus('That unit cannot Assault right now');
+                return;
+            }
+            var targets = combat.validAssaultTargets(found.boardId);
+            if (!targets.length) {
+                onStatus('No valid enemy targets');
+                return;
+            }
+            assaultMode = { attackerId: attackerId };
+            store.select(attackerId, found.boardId);
+            hideActionMenu();
+            hidePreview();
+            var banner = ensureAssaultBanner();
+            banner.hidden = false;
+            var name = combat.cardInfo(found.card.libId).name;
+            var text = banner.querySelector('.cp-assault-banner-text');
+            if (text) text.textContent = name + ' — tap an enemy Unit, Holding, or Commander';
+            syncAssaultHighlights();
+            onStatus('Assault: select a target (Esc to cancel)');
+        }
+
+        function cancelAssault() {
+            if (!assaultMode) return;
+            assaultMode = null;
+            if (assaultBannerEl) assaultBannerEl.hidden = true;
+            syncAssaultHighlights();
+            onStatus('Assault cancelled');
+        }
+
+        function completeAssault(targetId) {
+            if (!assaultMode || !combat) return false;
+            var attackerId = assaultMode.attackerId;
+            var result = combat.assault(attackerId, targetId, { autoProtect: true });
+            assaultMode = null;
+            if (assaultBannerEl) assaultBannerEl.hidden = true;
+            syncAssaultHighlights();
+            if (!result || !result.ok) {
+                onStatus(result && result.reason === 'invalid-target'
+                    ? 'Not a valid Assault target'
+                    : 'Assault failed');
+                return false;
+            }
+            return true;
+        }
+
+        function tryAssaultTargetTap(found) {
+            if (!assaultMode || !found) return false;
+            if (found.card.id === assaultMode.attackerId) {
+                cancelAssault();
+                return true;
+            }
+            var att = store.findCard(assaultMode.attackerId);
+            if (!att) {
+                cancelAssault();
+                return true;
+            }
+            var enemy = combat.enemyBoardId(att.boardId);
+            if (found.boardId !== enemy) {
+                onStatus('Pick an enemy card to Assault');
+                return true;
+            }
+            completeAssault(found.card.id);
+            return true;
+        }
+
+        function ensureTreasureBanner() {
+            if (treasureBannerEl) return treasureBannerEl;
+            treasureBannerEl = document.createElement('div');
+            treasureBannerEl.className = 'cp-assault-banner cp-treasure-banner';
+            treasureBannerEl.hidden = true;
+            treasureBannerEl.innerHTML =
+                '<p class="cp-assault-banner-text">Discard a hand card to bank Treasure</p>' +
+                '<button type="button" class="cp-btn" data-treasure-cancel="1">Cancel</button>';
+            var host = document.querySelector('.cp-panel-play') || document.body;
+            host.appendChild(treasureBannerEl);
+            treasureBannerEl.addEventListener('click', function (ev) {
+                if (ev.target.closest('[data-treasure-cancel]')) cancelTreasureBank();
+            });
+            return treasureBannerEl;
+        }
+
+        function beginTreasureBank(bankId) {
+            if (assaultMode) cancelAssault();
+            var found = store.findCard(bankId);
+            if (!found) {
+                onStatus('Card not found');
+                return;
+            }
+            if (store.isMatchOver && store.isMatchOver()) {
+                onStatus('Match is over');
+                return;
+            }
+            if (!store.canEdit(found.boardId)) {
+                onStatus('Wait for your turn to bank Treasure');
+                return;
+            }
+            if (found.card.zone !== Z.HAND) {
+                onStatus('Only cards in hand can be played as Treasure');
+                return;
+            }
+            /* Named Wealth card "Treasure" skips the discard cost (enters Exhausted). */
+            if (combat && combat.cardInfo(found.card.libId).isFreeTreasure) {
+                hideActionMenu();
+                hidePreview();
+                combat.bankFreeTreasure(bankId);
+                return;
+            }
+            var hand = store.cardsInZone(found.boardId, Z.HAND);
+            if (hand.length < 2) {
+                onStatus('Need another hand card to discard before banking Treasure');
+                return;
+            }
+            treasureMode = { bankId: bankId, boardId: found.boardId };
+            store.select(bankId, found.boardId);
+            hideActionMenu();
+            hidePreview();
+            clearTapMemory();
+            var banner = ensureTreasureBanner();
+            banner.hidden = false;
+            var text = banner.querySelector('.cp-assault-banner-text');
+            var bankName = (opts.library && opts.library.displayName)
+                ? opts.library.displayName(found.card.libId)
+                : 'card';
+            if (text) {
+                text.textContent = 'Discard a hand card to bank “' + bankName + '” as Treasure';
+            }
+            if (view && view.setTreasureBankHighlights) {
+                view.setTreasureBankHighlights(bankId, hand.filter(function (c) {
+                    return c.id !== bankId;
+                }).map(function (c) { return c.id; }));
+            }
+            onStatus('Now tap a different hand card to discard');
+        }
+
+        function cancelTreasureBank() {
+            if (!treasureMode) return;
+            treasureMode = null;
+            if (treasureBannerEl) treasureBannerEl.hidden = true;
+            if (view && view.setTreasureBankHighlights) view.setTreasureBankHighlights(null, []);
+            onStatus('Treasure bank cancelled');
+        }
+
+        function completeTreasureBank(discardId) {
+            if (!treasureMode) return false;
+            var bankId = treasureMode.bankId;
+            var boardId = treasureMode.boardId;
+            if (discardId === bankId) {
+                onStatus('Discard a different card than the one you are banking');
+                return true;
+            }
+            var discardFound = store.findCard(discardId);
+            var bankFound = store.findCard(bankId);
+            if (!discardFound || !bankFound) {
+                cancelTreasureBank();
+                return false;
+            }
+            if (discardFound.boardId !== boardId || discardFound.card.zone !== Z.HAND) {
+                onStatus('Discard must be another card from your hand');
+                return true;
+            }
+            if (bankFound.card.zone !== Z.HAND) {
+                cancelTreasureBank();
+                return false;
+            }
+            store.moveCard(discardId, { zone: Z.DISCARD });
+            if (sfx && sfx.discard) sfx.discard();
+            store.moveCard(bankId, { zone: Z.TREASURE, rot: 0 });
+            if (sfx && sfx.place) sfx.place();
+            treasureMode = null;
+            if (treasureBannerEl) treasureBannerEl.hidden = true;
+            if (view && view.setTreasureBankHighlights) view.setTreasureBankHighlights(null, []);
+            onStatus('Discarded 1 · banked 1 Treasure');
+            return true;
+        }
+
+        function tryTreasureDiscardTap(found) {
+            if (!treasureMode || !found) return false;
+            if (found.card.id === treasureMode.bankId) {
+                /* Banked card is disabled; keep treasure mode active. */
+                onStatus('That card is being banked — tap a different hand card to discard');
+                return true;
+            }
+            if (found.boardId !== treasureMode.boardId || found.card.zone !== Z.HAND) {
+                onStatus('Discard must be from your hand');
+                return true;
+            }
+            return completeTreasureBank(found.card.id);
         }
 
         function hideActionMenu() {
@@ -332,6 +614,14 @@
         function showActionMenu(clientX, clientY) {
             var el = ensureActionMenu();
             el.hidden = false;
+            syncActionMenuAssault();
+            var st = store.getState();
+            var found = st.selectedId ? store.findCard(st.selectedId) : null;
+            var treasureBtn = el.querySelector('[data-act="treasure"]');
+            if (treasureBtn) {
+                treasureBtn.hidden = !(found && found.card.zone === Z.HAND && store.canEdit(found.boardId));
+                treasureBtn.textContent = 'Add to Treasure…';
+            }
             el.style.left = '0px';
             el.style.top = '0px';
             var menuW = el.offsetWidth || 200;
@@ -343,10 +633,27 @@
             el.style.top = Math.round(y) + 'px';
         }
 
+        function noteEnteredPlay(instanceId) {
+            if (combat && combat.markEntered) combat.markEntered(instanceId);
+        }
+
+        function fieldEnterPatch(libId, x, y) {
+            var patch = { zone: Z.FIELD, x: x, y: y, rot: 0 };
+            if (combat && combat.cardInfo(libId).isQuest) {
+                patch.rot = combat.questEnterRotation();
+            }
+            return patch;
+        }
+
         function runAction(instanceId, act) {
             var found = store.findCard(instanceId);
             if (!found || !store.canEdit(found.boardId)) return;
             var c = found.card;
+            if (act === 'assault') {
+                hideActionMenu();
+                beginAssault(instanceId);
+                return;
+            }
             if (act === 'flip') {
                 store.moveCard(instanceId, { faceDown: !c.faceDown });
                 sfx.flip();
@@ -360,17 +667,18 @@
                 store.moveCard(instanceId, { zone: Z.HAND });
                 sfx.draw();
             } else if (act === 'field') {
-                var bEls = view.boardEls(found.boardId);
-                var fr = bEls.field && bEls.field.getBoundingClientRect();
-                var cx = fr ? fr.left + fr.width * 0.5 : window.innerWidth / 2;
-                var cy = fr ? fr.top + fr.height * 0.28 : window.innerHeight / 3;
-                var pt = view.fieldPointFromClient(found.boardId, cx, cy);
-                var place = clampFieldPoint(found.boardId, Math.max(20, pt.x - 36), Math.max(20, pt.y - 50));
-                store.moveCard(instanceId, { zone: Z.FIELD, x: place.x, y: place.y });
+                var place = autoPlaceFieldPoint(found.boardId, instanceId);
+                var wasOffField = c.zone !== Z.FIELD;
+                var playPatch = wasOffField
+                    ? fieldEnterPatch(c.libId, place.x, place.y)
+                    : { zone: Z.FIELD, x: place.x, y: place.y };
+                store.moveCard(instanceId, playPatch);
+                if (wasOffField) noteEnteredPlay(instanceId);
                 sfx.place();
             } else if (act === 'treasure') {
-                store.moveCard(instanceId, { zone: Z.TREASURE });
-                sfx.place();
+                hideActionMenu();
+                beginTreasureBank(instanceId);
+                return;
             } else if (act === 'discard') {
                 store.moveCard(instanceId, { zone: Z.DISCARD });
                 sfx.discard();
@@ -403,6 +711,38 @@
         function onPointerDown(ev) {
             refreshPointerMode(ev);
             var boardId = boardFromEventTarget(ev.target);
+
+            /* Assault / Treasure target modes: tap cards or empty field to cancel. */
+            if (assaultMode || treasureMode) {
+                var pickCard = cardFromTarget(ev.target);
+                /* Treasury candidate is greyed out / non-interactive — ignore. */
+                if (treasureMode && pickCard && pickCard.card.id === treasureMode.bankId) {
+                    onStatus('That card is being banked — tap a different hand card to discard');
+                    if (ev.pointerType === 'touch') {
+                        try { ev.preventDefault(); } catch (eBank) { /* ignore */ }
+                    }
+                    return;
+                }
+                if (!pickCard && !ev.target.closest('.cp-card-on-field')) {
+                    if (assaultMode) cancelAssault();
+                    if (treasureMode) cancelTreasureBank();
+                    return;
+                }
+                drag = {
+                    kind: assaultMode ? 'assault-pick' : 'treasure-pick',
+                    boardId: pickCard ? pickCard.boardId : boardId,
+                    cardId: pickCard ? pickCard.card.id : null,
+                    startX: ev.clientX,
+                    startY: ev.clientY,
+                    moved: false,
+                    pointerId: ev.pointerId
+                };
+                if (ev.pointerType === 'touch') {
+                    try { ev.preventDefault(); } catch (eA) { /* ignore */ }
+                }
+                return;
+            }
+
             if (!store.canEdit(boardId) && !ev.target.closest('.cp-card-on-field')) return;
 
             var drawZone = ev.target.closest('.cp-draw-zone');
@@ -649,6 +989,86 @@
             return { x: px, y: py };
         }
 
+        /**
+         * Snap a field drop into one of two tidy lanes (Front / Back), OR tuck
+         * neatly underneath an existing card (e.g. placing a Unit under a Holding).
+         */
+        function snapFieldPoint(boardId, x, y, ignoreCardId) {
+            var play = view.playRect ? view.playRect(boardId) : null;
+            if (!play || !view.fromNorm || !view.toNorm) return clampFieldPoint(boardId, x, y);
+            var size = fieldCardSize(boardId);
+            var maxX = Math.max(0, play.width - size.w);
+            var maxY = Math.max(0, play.height - size.h);
+            var px = Math.max(0, Math.min(x, maxX));
+            var py = Math.max(0, Math.min(y, maxY));
+
+            /* 1. Check if dropped near an existing field card → tuck underneath it. */
+            var existing = store.cardsInZone(boardId, Z.FIELD);
+            var bestTarget = null;
+            var bestDist = Infinity;
+            existing.forEach(function (c) {
+                if (c.id === ignoreCardId) return;
+                var pos = view.fromNorm(boardId, c.x || 0, c.y || 0);
+                var dx = Math.abs(px - pos.x);
+                var dy = Math.abs(py - pos.y);
+                if (dx < size.w * 0.65 && dy < size.h * 0.75) {
+                    var dist = dx + dy;
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestTarget = pos;
+                    }
+                }
+            });
+            if (bestTarget) {
+                var tuckStep = Math.max(22, Math.round(size.h * 0.28));
+                var tuckX = Math.max(0, Math.min(bestTarget.x, maxX));
+                var tuckY = Math.max(0, Math.min(bestTarget.y + tuckStep, maxY));
+                return view.toNorm(boardId, tuckX, tuckY);
+            }
+
+            /* 2. Otherwise snap to Front or Back lane + horizontal slot. */
+            var frontY = Math.max(6, Math.min(maxY, Math.round(play.height * 0.08)));
+            var backY = Math.max(frontY, Math.min(maxY, Math.round(play.height * 0.52)));
+            var laneY = (Math.abs(py - frontY) <= Math.abs(py - backY)) ? frontY : backY;
+
+            var padX = 8;
+            var stepX = Math.max(size.w + 8, 48);
+            var col = Math.max(0, Math.round((px - padX) / stepX));
+            var snapX = Math.max(0, Math.min(padX + col * stepX, maxX));
+            return view.toNorm(boardId, snapX, laneY);
+        }
+
+        /** Pick the next open slot in Front (then Back) lane for 1-tap Play to field. */
+        function autoPlaceFieldPoint(boardId, ignoreCardId) {
+            var play = view.playRect ? view.playRect(boardId) : null;
+            if (!play || !view.fromNorm || !view.toNorm) return { x: 0.12, y: 0.1 };
+            var size = fieldCardSize(boardId);
+            var maxX = Math.max(0, play.width - size.w);
+            var maxY = Math.max(0, play.height - size.h);
+            var padX = 8;
+            var stepX = Math.max(size.w + 8, 48);
+            var cols = Math.max(1, Math.floor((play.width - padX) / stepX));
+            var rows = [
+                Math.max(6, Math.min(maxY, Math.round(play.height * 0.08))),
+                Math.max(6, Math.min(maxY, Math.round(play.height * 0.52)))
+            ];
+            var existing = store.cardsInZone(boardId, Z.FIELD).filter(function (c) { return c.id !== ignoreCardId; });
+            var r;
+            var col;
+            for (r = 0; r < rows.length; r++) {
+                for (col = 0; col < cols; col++) {
+                    var sx = Math.min(maxX, padX + col * stepX);
+                    var sy = rows[r];
+                    var occupied = existing.some(function (c) {
+                        var pos = view.fromNorm(boardId, c.x || 0, c.y || 0);
+                        return Math.abs(pos.x - sx) < size.w * 0.55 && Math.abs(pos.y - sy) < size.h * 0.55;
+                    });
+                    if (!occupied) return view.toNorm(boardId, sx, sy);
+                }
+            }
+            return view.toNorm(boardId, padX, rows[0]);
+        }
+
         function highlightDrop(boardId, zone) {
             var b = view.boardEls(boardId);
             [b.handZone, b.treasureZone, b.discardZone, b.drawZone, b.commanderZone].forEach(function (z) {
@@ -683,9 +1103,32 @@
             if (d.el) d.el.classList.remove('cp-card-dragging');
             if (d.wrap) d.wrap.classList.remove('cp-wrap-dragging');
 
+            if (d.kind === 'assault-pick') {
+                /* Complete even if the finger moved slightly — otherwise taps feel dead. */
+                if (!d.cardId) {
+                    cancelAssault();
+                    return;
+                }
+                var pick = store.findCard(d.cardId);
+                if (!tryAssaultTargetTap(pick)) cancelAssault();
+                return;
+            }
+
+            if (d.kind === 'treasure-pick') {
+                if (!d.cardId) {
+                    cancelTreasureBank();
+                    return;
+                }
+                var tPick = store.findCard(d.cardId);
+                if (!tryTreasureDiscardTap(tPick)) cancelTreasureBank();
+                return;
+            }
+
             if (d.kind === 'inspect') {
                 if (!d.moved) {
                     var inspectCard = store.findCard(d.cardId);
+                    if (assaultMode && tryAssaultTargetTap(inspectCard)) return;
+                    if (treasureMode && tryTreasureDiscardTap(inspectCard)) return;
                     if (!finePointer) handleMobileCardTap(inspectCard, ev.clientX, ev.clientY);
                     else if (inspectCard) showPreview(inspectCard.card, opts.library, ev.clientX, ev.clientY, false);
                 }
@@ -741,8 +1184,11 @@
                     store.moveCard(d.cardId, { zone: Z.HAND });
                     sfx.draw();
                 } else if (dropZone === Z.TREASURE) {
-                    store.moveCard(d.cardId, { zone: Z.TREASURE });
-                    sfx.place();
+                    if (d.fromZone === Z.HAND) {
+                        beginTreasureBank(d.cardId);
+                    } else {
+                        onStatus('Only hand cards can be played as Treasure (discard another first)');
+                    }
                 } else if (dropZone === Z.DISCARD) {
                     store.moveCard(d.cardId, { zone: Z.DISCARD });
                     sfx.discard();
@@ -750,12 +1196,14 @@
                     store.moveCard(d.cardId, { zone: Z.COMMANDER, isCommander: true });
                     sfx.place();
                 } else {
-                    var fieldPt = clampFieldPoint(d.boardId, dropPt.x - 30, dropPt.y - 42);
-                    store.moveCard(d.cardId, {
-                        zone: Z.FIELD,
-                        x: fieldPt.x,
-                        y: fieldPt.y
-                    });
+                    var fieldPt = snapFieldPoint(d.boardId, dropPt.x - 30, dropPt.y - 42, d.cardId);
+                    var fromZone = d.fromZone;
+                    var dropCard = store.findCard(d.cardId);
+                    var dropPatch = (fromZone !== Z.FIELD && dropCard)
+                        ? fieldEnterPatch(dropCard.card.libId, fieldPt.x, fieldPt.y)
+                        : { zone: Z.FIELD, x: fieldPt.x, y: fieldPt.y };
+                    store.moveCard(d.cardId, dropPatch);
+                    if (fromZone !== Z.FIELD) noteEnteredPlay(d.cardId);
                     sfx.place();
                 }
             }
@@ -772,11 +1220,8 @@
             if (found.card.zone === Z.HAND) {
                 var pt = view.fieldPointFromClient(found.boardId, ev.clientX, ev.clientY);
                 var fieldPt = clampFieldPoint(found.boardId, Math.max(20, pt.x - 30), Math.max(20, pt.y - 42));
-                store.moveCard(found.card.id, {
-                    zone: Z.FIELD,
-                    x: fieldPt.x,
-                    y: fieldPt.y
-                });
+                store.moveCard(found.card.id, fieldEnterPatch(found.card.libId, fieldPt.x, fieldPt.y));
+                noteEnteredPlay(found.card.id);
                 sfx.place();
             } else if (found.card.zone === Z.FIELD) {
                 store.moveCard(found.card.id, { faceDown: !found.card.faceDown });
@@ -806,15 +1251,29 @@
         }
 
         function onKeyDown(ev) {
-            var st = store.getState();
-            if (!st.selectedId) return;
-            if (ev.key === 'f' || ev.key === 'F') runAction(st.selectedId, 'flip');
-            if (ev.key === 't' || ev.key === 'T') runAction(st.selectedId, 'tap');
             if (ev.key === 'Escape') {
+                if (assaultMode) {
+                    cancelAssault();
+                    return;
+                }
+                if (treasureMode) {
+                    cancelTreasureBank();
+                    return;
+                }
                 store.select(null, null);
                 hideActionMenu();
                 hidePreview();
+                return;
             }
+            var st = store.getState();
+            if (!st.selectedId) return;
+            if (!store.isMyTurn()) return;
+            if (ev.key === 'a' || ev.key === 'A') {
+                beginAssault(st.selectedId);
+                return;
+            }
+            if (ev.key === 'f' || ev.key === 'F') runAction(st.selectedId, 'flip');
+            if (ev.key === 't' || ev.key === 'T') runAction(st.selectedId, 'tap');
         }
 
         function bind() {
@@ -855,7 +1314,11 @@
             hidePreview: hidePreview,
             hideActionMenu: hideActionMenu,
             showPreview: showPreview,
-            runAction: runAction
+            runAction: runAction,
+            beginAssault: beginAssault,
+            cancelAssault: cancelAssault,
+            beginTreasureBank: beginTreasureBank,
+            cancelTreasureBank: cancelTreasureBank
         };
     }
 

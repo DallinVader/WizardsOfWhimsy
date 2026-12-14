@@ -114,7 +114,9 @@
       "setTotal": "120",
       "treasureCost": "5",
       "modifiedTime": "2026-04-06T04:04:57.802Z",
-      "imageUrl": "catalog/thumbs/1prCx6-DjzUq_QlRi-gJdPwoYo9KTYxce-gSsmZeRxenpcWbwFw.jpg"
+      "imageUrl": "catalog/thumbs/1prCx6-DjzUq_QlRi-gJdPwoYo9KTYxce-gSsmZeRxenpcWbwFw.jpg",
+      "attack": "3",
+      "defense": "3"
     },
     {
       "id": "1qdnZEdgsA_k9NupFPl_LNlcXHG7ZOgrQp1k6kjt3LqCEjD0QVA",
@@ -130,7 +132,9 @@
       "setTotal": "120",
       "treasureCost": "6",
       "modifiedTime": "2026-05-06T19:29:35.406Z",
-      "imageUrl": "catalog/thumbs/1qdnZEdgsA_k9NupFPl_LNlcXHG7ZOgrQp1k6kjt3LqCEjD0QVA.jpg"
+      "imageUrl": "catalog/thumbs/1qdnZEdgsA_k9NupFPl_LNlcXHG7ZOgrQp1k6kjt3LqCEjD0QVA.jpg",
+      "attack": "4",
+      "defense": "4"
     },
     {
       "id": "1PmR9rLJbIJeOcO6t8a7iwd-NUo_rEfW0khAGq7uMEpQbcRzvNw",
@@ -146,7 +150,9 @@
       "setTotal": "120",
       "treasureCost": "",
       "modifiedTime": "2026-06-22T17:44:21.142Z",
-      "imageUrl": "catalog/thumbs/1PmR9rLJbIJeOcO6t8a7iwd-NUo_rEfW0khAGq7uMEpQbcRzvNw.jpg"
+      "imageUrl": "catalog/thumbs/1PmR9rLJbIJeOcO6t8a7iwd-NUo_rEfW0khAGq7uMEpQbcRzvNw.jpg",
+      "attack": "2",
+      "defense": "8"
     },
     {
       "id": "1_XRT1dxRHRqS2td1hcdG1_04VGnjA1YHADifs1bC4tz-Exebvg",
@@ -178,7 +184,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-04-19T22:18:15.038Z",
-      "imageUrl": "catalog/thumbs/1H29cqescPdE2Zl0bECZnos9xUtNXfLF6a6b2icJhe1UxzXnINA.jpg"
+      "imageUrl": "catalog/thumbs/1H29cqescPdE2Zl0bECZnos9xUtNXfLF6a6b2icJhe1UxzXnINA.jpg",
+      "attack": "1",
+      "defense": "1"
     },
     {
       "id": "15K10z-czwGqpqjnN15AJr9sFDlZDhvoO-GNtf3KddCT0-669jQ",
@@ -194,7 +202,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-08-14T07:39:58.507Z",
-      "imageUrl": "catalog/thumbs/15K10z-czwGqpqjnN15AJr9sFDlZDhvoO-GNtf3KddCT0-669jQ.jpg"
+      "imageUrl": "catalog/thumbs/15K10z-czwGqpqjnN15AJr9sFDlZDhvoO-GNtf3KddCT0-669jQ.jpg",
+      "attack": "0",
+      "defense": "5"
     },
     {
       "id": "13RjDHbJ8egKVMeteijoKOfjuV382DoQs5q3cP39soAwVcS-yHQ",
@@ -258,7 +268,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-08-14T08:09:30.624Z",
-      "imageUrl": "catalog/thumbs/1Pmpq1n8R0a6EaiZKYivzfxITDde1qwBY-hqPvHmv21Lgt5nfCQ.jpg"
+      "imageUrl": "catalog/thumbs/1Pmpq1n8R0a6EaiZKYivzfxITDde1qwBY-hqPvHmv21Lgt5nfCQ.jpg",
+      "attack": "2",
+      "defense": "4"
     },
     {
       "id": "1Y2A34w9O5XxScgyWpTUgOBC4AScnvxTyYrICwksqx3lb1fpk3A",
@@ -274,7 +286,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-08-14T07:25:00.565Z",
-      "imageUrl": "catalog/thumbs/1Y2A34w9O5XxScgyWpTUgOBC4AScnvxTyYrICwksqx3lb1fpk3A.jpg"
+      "imageUrl": "catalog/thumbs/1Y2A34w9O5XxScgyWpTUgOBC4AScnvxTyYrICwksqx3lb1fpk3A.jpg",
+      "attack": "2",
+      "defense": "3"
     },
     {
       "id": "14Z8bFBfAyMswl2rnMpLYwM4zEWz5V2VD3O7T28JCxCrjI6RTjw",
@@ -354,7 +368,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-08-14T17:49:41.729Z",
-      "imageUrl": "catalog/thumbs/12viGd1e46e0ao09hlk3WtJAelL9GRWRJUeEvwo5JK0d6CPveVg.jpg"
+      "imageUrl": "catalog/thumbs/12viGd1e46e0ao09hlk3WtJAelL9GRWRJUeEvwo5JK0d6CPveVg.jpg",
+      "attack": "2",
+      "defense": "3"
     },
     {
       "id": "1coHW_0jmw7T5DMKdAxTcx9b-axAc_ND-2k3KoiEAd7UJLcn9fQ",
@@ -370,7 +386,9 @@
       "setTotal": "120",
       "treasureCost": "3",
       "modifiedTime": "2026-06-16T17:16:38.706Z",
-      "imageUrl": "catalog/thumbs/1coHW_0jmw7T5DMKdAxTcx9b-axAc_ND-2k3KoiEAd7UJLcn9fQ.jpg"
+      "imageUrl": "catalog/thumbs/1coHW_0jmw7T5DMKdAxTcx9b-axAc_ND-2k3KoiEAd7UJLcn9fQ.jpg",
+      "attack": "2",
+      "defense": "2"
     },
     {
       "id": "1Uamf64E9-OrqHcjSiOXbSnQpTXfQi_Z9rbmjVctZ_BSUMFV1yg",
@@ -386,7 +404,9 @@
       "setTotal": "120",
       "treasureCost": "2",
       "modifiedTime": "2026-05-04T23:50:19.874Z",
-      "imageUrl": "catalog/thumbs/1Uamf64E9-OrqHcjSiOXbSnQpTXfQi_Z9rbmjVctZ_BSUMFV1yg.jpg"
+      "imageUrl": "catalog/thumbs/1Uamf64E9-OrqHcjSiOXbSnQpTXfQi_Z9rbmjVctZ_BSUMFV1yg.jpg",
+      "attack": "3",
+      "defense": "2"
     },
     {
       "id": "1b_vMjz7kyRSYPt373IRLMRaD0JwnboukeiBlohcPoy8pTPbXtg",
@@ -402,7 +422,9 @@
       "setTotal": "120",
       "treasureCost": "3",
       "modifiedTime": "2026-08-14T07:13:18.729Z",
-      "imageUrl": "catalog/thumbs/1b_vMjz7kyRSYPt373IRLMRaD0JwnboukeiBlohcPoy8pTPbXtg.jpg"
+      "imageUrl": "catalog/thumbs/1b_vMjz7kyRSYPt373IRLMRaD0JwnboukeiBlohcPoy8pTPbXtg.jpg",
+      "attack": "3",
+      "defense": "3"
     },
     {
       "id": "1Jv3EeKiSSaHMcU0DIPFFL1Ape7ZE_WKlVdH1swgl-MtpwCCSJA",
@@ -434,7 +456,9 @@
       "setTotal": "120",
       "treasureCost": "5",
       "modifiedTime": "2026-06-26T00:41:43.637Z",
-      "imageUrl": "catalog/thumbs/1uHTJq6tM_Dx36LDJC7NV3UKkm5CdnH7RwjIC2No28vCN8v-9hg.jpg"
+      "imageUrl": "catalog/thumbs/1uHTJq6tM_Dx36LDJC7NV3UKkm5CdnH7RwjIC2No28vCN8v-9hg.jpg",
+      "attack": "3",
+      "defense": "3"
     },
     {
       "id": "1fPPLd3J0cWJbozJSP4WLtVT3gr__mpaZ7uOxHP1F8Emhom0zHQ",
@@ -498,7 +522,9 @@
       "setTotal": "120",
       "treasureCost": "1",
       "modifiedTime": "2026-04-05T18:36:26.654Z",
-      "imageUrl": "catalog/thumbs/14jaeCax69CK3tNYwY1T1fuJXmdmd1T5Q9zb0fy-VaMCpaU5jjg.jpg"
+      "imageUrl": "catalog/thumbs/14jaeCax69CK3tNYwY1T1fuJXmdmd1T5Q9zb0fy-VaMCpaU5jjg.jpg",
+      "attack": "0",
+      "defense": "1"
     },
     {
       "id": "1e3HKTfQ8plHgsSiDVBEm2lVHmUq_Go1aFt_Fd6O2_uN5G5lTjQ",
@@ -530,7 +556,9 @@
       "setTotal": "120",
       "treasureCost": "5",
       "modifiedTime": "2026-06-22T17:26:23.587Z",
-      "imageUrl": "catalog/thumbs/19qxJmcyVQXZCj1STIH59bNuxLERd1Wiq6X1KYb3-uKq2uG-fLA.jpg"
+      "imageUrl": "catalog/thumbs/19qxJmcyVQXZCj1STIH59bNuxLERd1Wiq6X1KYb3-uKq2uG-fLA.jpg",
+      "attack": "4",
+      "defense": "3"
     },
     {
       "id": "1jdb6SVBk0vSqmqdit1wslxVPv4xchxiKv0u1MFEMUEniDklCPA",
@@ -578,7 +606,9 @@
       "setTotal": "120",
       "treasureCost": "2",
       "modifiedTime": "2026-06-22T17:04:48.505Z",
-      "imageUrl": "catalog/thumbs/14fGevg3Do3crQ-oKA2agHsdcJFdFVBsvHeMMI_WLffcXsTj2SQ.jpg"
+      "imageUrl": "catalog/thumbs/14fGevg3Do3crQ-oKA2agHsdcJFdFVBsvHeMMI_WLffcXsTj2SQ.jpg",
+      "attack": "1",
+      "defense": "1"
     },
     {
       "id": "1dYGIwCkp0jfc3T8qaLDInCkdK-4BQX863IFoTrsl7bvAEqgQcw",
@@ -594,7 +624,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-05-04T18:54:34.871Z",
-      "imageUrl": "catalog/thumbs/1dYGIwCkp0jfc3T8qaLDInCkdK-4BQX863IFoTrsl7bvAEqgQcw.jpg"
+      "imageUrl": "catalog/thumbs/1dYGIwCkp0jfc3T8qaLDInCkdK-4BQX863IFoTrsl7bvAEqgQcw.jpg",
+      "attack": "2",
+      "defense": "3"
     },
     {
       "id": "1Cz977Cy5q2f7QQ-hkOuaLGepJ0lM4Ri32jApxCDmhgLti5bb_g",
@@ -610,7 +642,9 @@
       "setTotal": "120",
       "treasureCost": "2",
       "modifiedTime": "2026-05-04T18:47:32.559Z",
-      "imageUrl": "catalog/thumbs/1Cz977Cy5q2f7QQ-hkOuaLGepJ0lM4Ri32jApxCDmhgLti5bb_g.jpg"
+      "imageUrl": "catalog/thumbs/1Cz977Cy5q2f7QQ-hkOuaLGepJ0lM4Ri32jApxCDmhgLti5bb_g.jpg",
+      "attack": "0",
+      "defense": "1"
     },
     {
       "id": "1Nnc0FZGShodm2NmToFVGwpRlY-nuCl4h4td5HNpbpXyDY3A8ZQ",
@@ -626,7 +660,9 @@
       "setTotal": "120",
       "treasureCost": "3",
       "modifiedTime": "2026-05-04T20:21:28.766Z",
-      "imageUrl": "catalog/thumbs/1Nnc0FZGShodm2NmToFVGwpRlY-nuCl4h4td5HNpbpXyDY3A8ZQ.jpg"
+      "imageUrl": "catalog/thumbs/1Nnc0FZGShodm2NmToFVGwpRlY-nuCl4h4td5HNpbpXyDY3A8ZQ.jpg",
+      "attack": "0",
+      "defense": "2"
     },
     {
       "id": "1HnI0OWhj6it88Rg68SjJWsUQPQffFKR8ZDqNFOPsf4CUV5Nj9Q",
@@ -642,7 +678,9 @@
       "setTotal": "120",
       "treasureCost": "3",
       "modifiedTime": "2026-08-14T08:32:27.654Z",
-      "imageUrl": "catalog/thumbs/1HnI0OWhj6it88Rg68SjJWsUQPQffFKR8ZDqNFOPsf4CUV5Nj9Q.jpg"
+      "imageUrl": "catalog/thumbs/1HnI0OWhj6it88Rg68SjJWsUQPQffFKR8ZDqNFOPsf4CUV5Nj9Q.jpg",
+      "attack": "1",
+      "defense": "1"
     },
     {
       "id": "1lIR1jz7RGLMHaRjw5_Jrfu0rV9wEp_6VDA04HAGwni_O-ojxRg",
@@ -658,7 +696,9 @@
       "setTotal": "120",
       "treasureCost": "2",
       "modifiedTime": "2026-06-18T00:38:47.848Z",
-      "imageUrl": "catalog/thumbs/1lIR1jz7RGLMHaRjw5_Jrfu0rV9wEp_6VDA04HAGwni_O-ojxRg.jpg"
+      "imageUrl": "catalog/thumbs/1lIR1jz7RGLMHaRjw5_Jrfu0rV9wEp_6VDA04HAGwni_O-ojxRg.jpg",
+      "attack": "3",
+      "defense": "1"
     },
     {
       "id": "1DLkkwdich0aqtR2aN3h-Cj6rbkyi_pQETjfdwAXGIXUWVJUKvA",
@@ -674,7 +714,9 @@
       "setTotal": "120",
       "treasureCost": "5",
       "modifiedTime": "2026-05-06T19:25:35.704Z",
-      "imageUrl": "catalog/thumbs/1DLkkwdich0aqtR2aN3h-Cj6rbkyi_pQETjfdwAXGIXUWVJUKvA.jpg"
+      "imageUrl": "catalog/thumbs/1DLkkwdich0aqtR2aN3h-Cj6rbkyi_pQETjfdwAXGIXUWVJUKvA.jpg",
+      "attack": "2",
+      "defense": "4"
     },
     {
       "id": "1zgLcVYXHNnVUSs5m8xyEHE57JNVgEFsOSe795AEhBfLFIHF_ng",
@@ -722,7 +764,9 @@
       "setTotal": "100",
       "treasureCost": "7",
       "modifiedTime": "2026-04-27T06:04:02.955Z",
-      "imageUrl": "catalog/thumbs/14ljRrjn2Y8CTuGFuuvmAlhct2JNNZbh3wHmVw7ygvwxuKLPLRw.jpg"
+      "imageUrl": "catalog/thumbs/14ljRrjn2Y8CTuGFuuvmAlhct2JNNZbh3wHmVw7ygvwxuKLPLRw.jpg",
+      "attack": "4",
+      "defense": "4"
     },
     {
       "id": "1zcHGxgDQOi2savCQHWnFBqm2CSlMisXesuPFu1kndxv862Mdrg",
@@ -738,7 +782,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-04-06T03:47:15.258Z",
-      "imageUrl": "catalog/thumbs/1zcHGxgDQOi2savCQHWnFBqm2CSlMisXesuPFu1kndxv862Mdrg.jpg"
+      "imageUrl": "catalog/thumbs/1zcHGxgDQOi2savCQHWnFBqm2CSlMisXesuPFu1kndxv862Mdrg.jpg",
+      "attack": "2",
+      "defense": "2"
     },
     {
       "id": "1phz2C4cW5PhyFF4jWX1P2ceSn-7H5AEK8gtyJqIrX9cjO4KpDg",
@@ -770,7 +816,9 @@
       "setTotal": "120",
       "treasureCost": "7",
       "modifiedTime": "2026-04-05T18:36:49.339Z",
-      "imageUrl": "catalog/thumbs/1yjZaLMaZSTAChZZ1COpmxmDyLOpIwtX5Pt8iZ10wfX2ZMtxUnw.jpg"
+      "imageUrl": "catalog/thumbs/1yjZaLMaZSTAChZZ1COpmxmDyLOpIwtX5Pt8iZ10wfX2ZMtxUnw.jpg",
+      "attack": "3",
+      "defense": "3"
     },
     {
       "id": "1OaO2Jks2P9r2eYPqWs0k6MykPK7E-2dg-vj1qpmYf2x0DHjpEA",
@@ -818,7 +866,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-08-14T08:37:27.363Z",
-      "imageUrl": "catalog/thumbs/19mKxFdrGPBTAThKAcw7568hgXH1WH5IraVaixhxtiTfOuMhADA.jpg"
+      "imageUrl": "catalog/thumbs/19mKxFdrGPBTAThKAcw7568hgXH1WH5IraVaixhxtiTfOuMhADA.jpg",
+      "attack": "3",
+      "defense": "1"
     },
     {
       "id": "1UO1eXw9AtDcMo27fkCe_n1OnVehV3UO17kjqD317Ga-N-4HQpg",
@@ -850,7 +900,9 @@
       "setTotal": "120",
       "treasureCost": "1",
       "modifiedTime": "2026-08-26T04:26:25.209Z",
-      "imageUrl": "catalog/thumbs/1gxGjOfkko5D2V2cHcM_lRQyqyx7Nh09tOP7v7ATLW5MUKE_3qA.jpg"
+      "imageUrl": "catalog/thumbs/1gxGjOfkko5D2V2cHcM_lRQyqyx7Nh09tOP7v7ATLW5MUKE_3qA.jpg",
+      "attack": "1",
+      "defense": "1"
     },
     {
       "id": "1aRT5xQNfVbY9tW2yMRfp9MlPxe5HK6OQL3ymWZUNG_sLUZwqhg",
@@ -978,7 +1030,9 @@
       "setTotal": "120",
       "treasureCost": "3",
       "modifiedTime": "2026-04-05T18:35:10.751Z",
-      "imageUrl": "catalog/thumbs/1VzklwsxFUqmxdkL6ZwZBnmypSGB0UXGV7YJSb2a7QgDjjZFZRA.jpg"
+      "imageUrl": "catalog/thumbs/1VzklwsxFUqmxdkL6ZwZBnmypSGB0UXGV7YJSb2a7QgDjjZFZRA.jpg",
+      "attack": "2",
+      "defense": "6"
     },
     {
       "id": "1GrZ0nwB7efMopU1Ph8LrzTIgsX0J5pI3pSkB0pkFEGaFTc3ZXA",
@@ -1010,7 +1064,9 @@
       "setTotal": "120",
       "treasureCost": "5",
       "modifiedTime": "2026-05-06T19:42:55.372Z",
-      "imageUrl": "catalog/thumbs/1c7PTRE1FRBqvyUUsFUaS_OfBPKi-gXY2cRalOBUQifiK1LMKbQ.jpg"
+      "imageUrl": "catalog/thumbs/1c7PTRE1FRBqvyUUsFUaS_OfBPKi-gXY2cRalOBUQifiK1LMKbQ.jpg",
+      "attack": "3",
+      "defense": "3"
     },
     {
       "id": "140K7gzBH2x3yc9k2iELO21XHgrzAFxAoY_wKIJegnQL70iolyQ",
@@ -1058,7 +1114,9 @@
       "setTotal": "120",
       "treasureCost": "0",
       "modifiedTime": "2026-05-04T03:04:05.519Z",
-      "imageUrl": "catalog/thumbs/1kPdx1U7mL70u9_sJIl1nfmswW82Q-L4US6g069AHsCC8XTfo-w.jpg"
+      "imageUrl": "catalog/thumbs/1kPdx1U7mL70u9_sJIl1nfmswW82Q-L4US6g069AHsCC8XTfo-w.jpg",
+      "attack": "3",
+      "defense": "7"
     },
     {
       "id": "1BusPuAZeIpvnzkKvKgid3BWFGtjbo4NyWZ7btLz1qSHdXFGefg",
@@ -1074,7 +1132,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-05-05T21:31:36.287Z",
-      "imageUrl": "catalog/thumbs/1BusPuAZeIpvnzkKvKgid3BWFGtjbo4NyWZ7btLz1qSHdXFGefg.jpg"
+      "imageUrl": "catalog/thumbs/1BusPuAZeIpvnzkKvKgid3BWFGtjbo4NyWZ7btLz1qSHdXFGefg.jpg",
+      "attack": "1",
+      "defense": "2"
     },
     {
       "id": "1Q69z1ooQ9bPYuZhb0x48XsXoQzudmgNZO1h-Q91bjBNn04QfpA",
@@ -1090,7 +1150,9 @@
       "setTotal": "120",
       "treasureCost": "1",
       "modifiedTime": "2026-04-05T18:36:33.166Z",
-      "imageUrl": "catalog/thumbs/1Q69z1ooQ9bPYuZhb0x48XsXoQzudmgNZO1h-Q91bjBNn04QfpA.jpg"
+      "imageUrl": "catalog/thumbs/1Q69z1ooQ9bPYuZhb0x48XsXoQzudmgNZO1h-Q91bjBNn04QfpA.jpg",
+      "attack": "2",
+      "defense": "1"
     },
     {
       "id": "1Bh1I1z8Xhf0Uv21UT0Jea8ujk_rXjPjfoEkfaiYxO5lOlCREGA",
@@ -1154,7 +1216,9 @@
       "setTotal": "100",
       "treasureCost": "",
       "modifiedTime": "2026-04-28T03:38:11.792Z",
-      "imageUrl": "catalog/thumbs/1a6BylS5M3jgulChW4ko-AQ2o70KQUtpAslUErSdMjn9Lrpsd2Q.jpg"
+      "imageUrl": "catalog/thumbs/1a6BylS5M3jgulChW4ko-AQ2o70KQUtpAslUErSdMjn9Lrpsd2Q.jpg",
+      "attack": "1",
+      "defense": "9"
     },
     {
       "id": "1G_EKomxnkKDOJCZAGOgl6Ya3wasuJ97MMYCqCiI2hk1T1e8Lsw",
@@ -1170,7 +1234,9 @@
       "setTotal": "120",
       "treasureCost": "6",
       "modifiedTime": "2026-08-14T17:46:23.456Z",
-      "imageUrl": "catalog/thumbs/1G_EKomxnkKDOJCZAGOgl6Ya3wasuJ97MMYCqCiI2hk1T1e8Lsw.jpg"
+      "imageUrl": "catalog/thumbs/1G_EKomxnkKDOJCZAGOgl6Ya3wasuJ97MMYCqCiI2hk1T1e8Lsw.jpg",
+      "attack": "4",
+      "defense": "3"
     },
     {
       "id": "1B9aOSpwHlemVnA5moBymb5eN9Me4qc_BvLbX7mvuMaIAF8ANkQ",
@@ -1186,7 +1252,9 @@
       "setTotal": "120",
       "treasureCost": "6",
       "modifiedTime": "2026-08-14T17:46:01.262Z",
-      "imageUrl": "catalog/thumbs/1B9aOSpwHlemVnA5moBymb5eN9Me4qc_BvLbX7mvuMaIAF8ANkQ.jpg"
+      "imageUrl": "catalog/thumbs/1B9aOSpwHlemVnA5moBymb5eN9Me4qc_BvLbX7mvuMaIAF8ANkQ.jpg",
+      "attack": "4",
+      "defense": "3"
     },
     {
       "id": "1R7wdwSHaOk5pUxpjT3dZJzH2ClrXZBqyq5zm70EW1aW__anfRg",
@@ -1218,7 +1286,9 @@
       "setTotal": "100",
       "treasureCost": "3",
       "modifiedTime": "2026-04-13T16:40:16.035Z",
-      "imageUrl": "catalog/thumbs/1ys2KbhWuWa6FlCcaF9pXEMFHSLpKtqOGsKq7sIo-IcvYdYJY6Q.jpg"
+      "imageUrl": "catalog/thumbs/1ys2KbhWuWa6FlCcaF9pXEMFHSLpKtqOGsKq7sIo-IcvYdYJY6Q.jpg",
+      "attack": "0",
+      "defense": "2"
     },
     {
       "id": "1Gr7Ctnm6Crx7Dr69Jo_BK8gItSPY4b4i2vqg-h-OLbYampqrbw",
@@ -1234,7 +1304,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-08-14T08:07:56.269Z",
-      "imageUrl": "catalog/thumbs/1Gr7Ctnm6Crx7Dr69Jo_BK8gItSPY4b4i2vqg-h-OLbYampqrbw.jpg"
+      "imageUrl": "catalog/thumbs/1Gr7Ctnm6Crx7Dr69Jo_BK8gItSPY4b4i2vqg-h-OLbYampqrbw.jpg",
+      "attack": "0",
+      "defense": "3"
     },
     {
       "id": "1pAPub1NBtjdDqlkGZfFYU67sjJTH0pyYxi-1ayx60B5piC9Gdw",
@@ -1250,7 +1322,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-08-14T07:44:11.850Z",
-      "imageUrl": "catalog/thumbs/1pAPub1NBtjdDqlkGZfFYU67sjJTH0pyYxi-1ayx60B5piC9Gdw.jpg"
+      "imageUrl": "catalog/thumbs/1pAPub1NBtjdDqlkGZfFYU67sjJTH0pyYxi-1ayx60B5piC9Gdw.jpg",
+      "attack": "0",
+      "defense": "3"
     },
     {
       "id": "1yJYjh0D-h8Lb3lCI8GgvJOXcv8nTPO7JrYioXKIW2TVa38mFQw",
@@ -1266,7 +1340,9 @@
       "setTotal": "120",
       "treasureCost": "3",
       "modifiedTime": "2026-05-06T15:44:56.596Z",
-      "imageUrl": "catalog/thumbs/1yJYjh0D-h8Lb3lCI8GgvJOXcv8nTPO7JrYioXKIW2TVa38mFQw.jpg"
+      "imageUrl": "catalog/thumbs/1yJYjh0D-h8Lb3lCI8GgvJOXcv8nTPO7JrYioXKIW2TVa38mFQw.jpg",
+      "attack": "0",
+      "defense": "3"
     },
     {
       "id": "1mCZPAhiMtDpZAYpfZvyQa_Tc1AWSUoAsC0PysCOvN8LBy1S24w",
@@ -1282,7 +1358,9 @@
       "setTotal": "120",
       "treasureCost": "5",
       "modifiedTime": "2026-08-14T17:47:53.814Z",
-      "imageUrl": "catalog/thumbs/1mCZPAhiMtDpZAYpfZvyQa_Tc1AWSUoAsC0PysCOvN8LBy1S24w.jpg"
+      "imageUrl": "catalog/thumbs/1mCZPAhiMtDpZAYpfZvyQa_Tc1AWSUoAsC0PysCOvN8LBy1S24w.jpg",
+      "attack": "0",
+      "defense": "5"
     },
     {
       "id": "1Efs64YBf_hC7mD-mASRt-HZje4kQgfUQjhtcp93FEPhp6goylg",
@@ -1298,7 +1376,9 @@
       "setTotal": "120",
       "treasureCost": "10",
       "modifiedTime": "2026-08-14T03:32:37.114Z",
-      "imageUrl": "catalog/thumbs/1Efs64YBf_hC7mD-mASRt-HZje4kQgfUQjhtcp93FEPhp6goylg.jpg"
+      "imageUrl": "catalog/thumbs/1Efs64YBf_hC7mD-mASRt-HZje4kQgfUQjhtcp93FEPhp6goylg.jpg",
+      "attack": "2",
+      "defense": "10"
     },
     {
       "id": "1ViHv3IZ0O-208XoEYOsD1ogdPAoV3-eOZBMW7I9miMInlT6Sdg",
@@ -1314,7 +1394,9 @@
       "setTotal": "120",
       "treasureCost": "6",
       "modifiedTime": "2026-05-06T03:21:32.803Z",
-      "imageUrl": "catalog/thumbs/1ViHv3IZ0O-208XoEYOsD1ogdPAoV3-eOZBMW7I9miMInlT6Sdg.jpg"
+      "imageUrl": "catalog/thumbs/1ViHv3IZ0O-208XoEYOsD1ogdPAoV3-eOZBMW7I9miMInlT6Sdg.jpg",
+      "attack": "0",
+      "defense": "3"
     },
     {
       "id": "1edQDInm4nkIStBvtkIZNbxRe2qFsM_5TL6yXpjpILDbdN6eNGg",
@@ -1330,7 +1412,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-06-26T00:20:13.889Z",
-      "imageUrl": "catalog/thumbs/1edQDInm4nkIStBvtkIZNbxRe2qFsM_5TL6yXpjpILDbdN6eNGg.jpg"
+      "imageUrl": "catalog/thumbs/1edQDInm4nkIStBvtkIZNbxRe2qFsM_5TL6yXpjpILDbdN6eNGg.jpg",
+      "attack": "1",
+      "defense": "2"
     },
     {
       "id": "1RhPsE21Nx5cLHLX3HGmv_XrYv8bRYR_WHfRWy_guVzVWeQPEVA",
@@ -1346,7 +1430,9 @@
       "setTotal": "120",
       "treasureCost": "3",
       "modifiedTime": "2026-04-05T18:35:28.099Z",
-      "imageUrl": "catalog/thumbs/1RhPsE21Nx5cLHLX3HGmv_XrYv8bRYR_WHfRWy_guVzVWeQPEVA.jpg"
+      "imageUrl": "catalog/thumbs/1RhPsE21Nx5cLHLX3HGmv_XrYv8bRYR_WHfRWy_guVzVWeQPEVA.jpg",
+      "attack": "0",
+      "defense": "2"
     },
     {
       "id": "1wnr3Kn-eUBGLIfd2W_1P3cRDEdV-a1PdVdzFZbRDvfrZh7PMmw",
@@ -1442,7 +1528,9 @@
       "setTotal": "120",
       "treasureCost": "6",
       "modifiedTime": "2026-05-04T03:02:18.705Z",
-      "imageUrl": "catalog/thumbs/1OYg1hXdc3eXqug5iUdrjeNLwjUtV74PBH0O5a7EQBK32jijg7A.jpg"
+      "imageUrl": "catalog/thumbs/1OYg1hXdc3eXqug5iUdrjeNLwjUtV74PBH0O5a7EQBK32jijg7A.jpg",
+      "attack": "5",
+      "defense": "6"
     },
     {
       "id": "1kTwmTofW9qi5q41kB17djA3tGTvPjSnz2wHrynSFnRzfmJXogQ",
@@ -1458,7 +1546,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-08-14T08:29:23.652Z",
-      "imageUrl": "catalog/thumbs/1kTwmTofW9qi5q41kB17djA3tGTvPjSnz2wHrynSFnRzfmJXogQ.jpg"
+      "imageUrl": "catalog/thumbs/1kTwmTofW9qi5q41kB17djA3tGTvPjSnz2wHrynSFnRzfmJXogQ.jpg",
+      "attack": "1",
+      "defense": "3"
     },
     {
       "id": "1SRa2Yu8T4gAeuz5Xz1xidE6qpww88FnF-EkymQ801OrXtL51Wg",
@@ -1474,7 +1564,9 @@
       "setTotal": "120",
       "treasureCost": "2",
       "modifiedTime": "2026-04-05T18:36:39.795Z",
-      "imageUrl": "catalog/thumbs/1SRa2Yu8T4gAeuz5Xz1xidE6qpww88FnF-EkymQ801OrXtL51Wg.jpg"
+      "imageUrl": "catalog/thumbs/1SRa2Yu8T4gAeuz5Xz1xidE6qpww88FnF-EkymQ801OrXtL51Wg.jpg",
+      "attack": "0",
+      "defense": "3"
     },
     {
       "id": "1sXE2bpc62W-WWQPt1yFk__ipZ_lW4rd2IItjKVvywE51hUId1g",
@@ -1522,7 +1614,9 @@
       "setTotal": "100",
       "treasureCost": "7",
       "modifiedTime": "2026-04-28T03:30:01.836Z",
-      "imageUrl": "catalog/thumbs/19TAbHW8R6vre4vhsITwQt-fDe-NB4CqUCIXcWy4TqTKLq2G_1Q.jpg"
+      "imageUrl": "catalog/thumbs/19TAbHW8R6vre4vhsITwQt-fDe-NB4CqUCIXcWy4TqTKLq2G_1Q.jpg",
+      "attack": "3",
+      "defense": "5"
     },
     {
       "id": "1rxkf2qZ7KIpyii4YlKG2mfhud_tU9NKzTyDD6ausJfwko8jaRA",
@@ -1538,7 +1632,9 @@
       "setTotal": "100",
       "treasureCost": "",
       "modifiedTime": "2026-04-28T03:38:59.432Z",
-      "imageUrl": "catalog/thumbs/1rxkf2qZ7KIpyii4YlKG2mfhud_tU9NKzTyDD6ausJfwko8jaRA.jpg"
+      "imageUrl": "catalog/thumbs/1rxkf2qZ7KIpyii4YlKG2mfhud_tU9NKzTyDD6ausJfwko8jaRA.jpg",
+      "attack": "2",
+      "defense": "8"
     },
     {
       "id": "1JynMwHZ9vIAqLNrHgC4sw8eECEkaHKU-qBfi3126tIb_YAFc7A",
@@ -1554,7 +1650,9 @@
       "setTotal": "120",
       "treasureCost": "2",
       "modifiedTime": "2026-04-05T18:36:36.025Z",
-      "imageUrl": "catalog/thumbs/1JynMwHZ9vIAqLNrHgC4sw8eECEkaHKU-qBfi3126tIb_YAFc7A.jpg"
+      "imageUrl": "catalog/thumbs/1JynMwHZ9vIAqLNrHgC4sw8eECEkaHKU-qBfi3126tIb_YAFc7A.jpg",
+      "attack": "0",
+      "defense": "1"
     },
     {
       "id": "1hteYAArVK5l7h4SNGX8GnSCACpoLivLJGmerLS5BPGchE-cXnQ",
@@ -1586,7 +1684,9 @@
       "setTotal": "120",
       "treasureCost": "4",
       "modifiedTime": "2026-05-04T02:55:31.957Z",
-      "imageUrl": "catalog/thumbs/1yayMZgIxbGAg-cE_4cG5yLIcyLfs_5atjySJI4S27RGo7vR4fg.jpg"
+      "imageUrl": "catalog/thumbs/1yayMZgIxbGAg-cE_4cG5yLIcyLfs_5atjySJI4S27RGo7vR4fg.jpg",
+      "attack": "1",
+      "defense": "3"
     },
     {
       "id": "1nYJx_u4Q8pqlfhAhuI4vN0UgT4hsRoBCoOt4Es7EQloERTvigw",

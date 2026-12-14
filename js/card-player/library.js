@@ -156,7 +156,12 @@
                         name: c.name || id,
                         imageUrl: c.imageUrl || '',
                         rarity: c.rarity || '',
-                        type: c.type || ''
+                        type: c.type || '',
+                        subtype: c.subtype || '',
+                        treasureCost: c.treasureCost || '',
+                        attack: c.attack || '',
+                        defense: c.defense || '',
+                        rulesText: c.description || c.rulesText || c.rules || c.text || c.ability || ''
                     });
                 });
             }).catch(function () { /* keep SPM / import only */ });
@@ -327,6 +332,27 @@
             return fieldVal(c.state, 'CardRarity') || fieldVal(c.state, 'Rarity') || c.rarity || '';
         }
 
+        function cardRulesText(libId) {
+            var c = getById(libId);
+            if (!c) return '';
+            var parts = [];
+            if (c.rulesText) parts.push(String(c.rulesText));
+            if (c.state && c.state.fields) {
+                var f = c.state.fields;
+                Object.keys(f).forEach(function (k) {
+                    var v = f[k];
+                    if (typeof v === 'string' && v.trim()) parts.push(v);
+                });
+            }
+            return parts.join(' ');
+        }
+
+        function skipsStartOfTurnUntap(libId) {
+            var text = cardRulesText(libId);
+            if (!text) return false;
+            return /\b(do\s+not|don['’]t|does\s+not|doesn['’]t)\s+untap\b/i.test(text);
+        }
+
         return {
             CARD_BACK: CARD_BACK,
             refresh: refresh,
@@ -349,6 +375,8 @@
             getCommanderId: getCommanderId,
             setCommanderId: setCommanderId,
             displayName: displayName,
+            cardRulesText: cardRulesText,
+            skipsStartOfTurnUntap: skipsStartOfTurnUntap,
             rarityOf: rarityOf,
             refreshOwnership: refreshOwnership
         };
